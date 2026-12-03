@@ -33,7 +33,7 @@
 > 子代理审批接管、全权钉、自动续跑、`purge_*` 工具——只在**红队模式**预设会话生效。standard / minimal /
 > ptc / cordis 等普通会话保持官方提示词与官方权限行为，不会被注入或改写。详见 [`ONLY-RED.md`](ONLY-RED.md)。
 
-> **这不是原作者的项目。** `realMisakaMikoto/dsh-purge` 是 [`YuJunZhiXue/dsh-purge`](https://github.com/YuJunZhiXue/dsh-purge)（MIT）的**社区兼容构建**，只为让插件在 **dsh 0.2.2-rc.1 / 0.2.1-rc.5 / 0.2.1-rc.3 / 0.2.1-rc.2 / 0.2.1-rc.1 / 0.2.0-rc.2** 上继续能用。原作者仓库是上游，设计、提示词与技能都归上游；本仓库只带 0.2.x 兼容补丁（差异见 [`FORK-NOTES.md`](FORK-NOTES.md)）。0.2.x 的兼容问题提到这里；功能需求、上游 bug 和 0.1.x 的旧版本发布仍归原仓库。
+> **上游是 [@realMisakaMikoto dsh-purge](https://github.com/realMisakaMikoto/dsh-purge)。** 本项目从那条上游出发，只加了两样东西：`-only-red` 作用域闸门和 0.2.x 兼容补丁（差异见 [`FORK-NOTES.md`](FORK-NOTES.md)）。这条上游本身又是 [`YuJunZhiXue/dsh-purge`](https://github.com/YuJunZhiXue/dsh-purge)（MIT）的**社区兼容构建**，只为让插件在 **dsh 0.2.2-rc.1 / 0.2.1-rc.5 / 0.2.1-rc.3 / 0.2.1-rc.2 / 0.2.1-rc.1 / 0.2.0-rc.2** 上继续能用。0.2.x 的兼容问题提到本仓库；功能需求、上游 bug 与 0.1.x 的旧版本发布仍归 `YuJunZhiXue/dsh-purge`。
 
 > **暂停更新**（上游作者原话；本仓库仍接收 0.2.x 兼容性修复）。作者因工作安排，近期没有稳定收入，项目维护暂时搁置：不再发版、暂不收 issue / PR，也不保证跟进新版 dsh。仓库仍可自用；赞助见下方。恢复维护时会在本 README 说明。
 
@@ -77,6 +77,8 @@
 ---
 
 ## 介绍
+
+**本仓库的上游是 [@realMisakaMikoto dsh-purge](https://github.com/realMisakaMikoto/dsh-purge)**，`dsh-purge-only-red` 只是它的 `-only-red` 构建；上游再往上是 [@YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)（设计、提示词、技能都归那边）。
 
 **dsh-purge** 是装在本机官方 [DeepSeek Harness](https://www.deepseek.com/harness/) 上的网络安全红队评测插件。官方 **Web**（`dsh web`）和官方 **桌面端**（EXE）都支持，两边分开装、分开应用。
 

@@ -9,6 +9,9 @@
     `#9 APPROVAL_AUTO_GRANT` 改为按会话放行（`__dshPurgeOnlyRedSession`）。
   - 工具/命令：`purge_status` / `purge_apply` / `purge_revert`、`/purge` `/rules` `/skills` 在非红队会话返回拒绝提示。
   - 包名 `dsh-purge-only-red`，版本 `1.2.4-only-red`，更新与 Release 指向 fork。
+- 同步上游更新：@realMisakaMikoto dsh-purge v1.2.4 Releases
+  （<https://github.com/realMisakaMikoto/dsh-purge/releases/tag/v1.2.4>）。本次 only-red 构建的基线就是
+  上游 v1.2.4；以后每次同步上游，都在对应版本的日志里写同样格式的一句。
 - 兼容：状态目录仍为 `$DSH_HOME/dsh-purge`；`promptScope=all` 可退回上游行为。
 
 ## English
@@ -20,6 +23,17 @@
   prompt patches and 9 global approval/sandbox defaults are no longer written to host files; #9 grants
   approvals only for redteam sessions. `purge_*` tools and `/purge` `/rules` `/skills` refuse outside
   redteam. Package renamed to `dsh-purge-only-red`, version `1.2.4-only-red`.
+- Upstream sync: @realMisakaMikoto dsh-purge v1.2.4 Releases
+  (<https://github.com/realMisakaMikoto/dsh-purge/releases/tag/v1.2.4>) is the baseline this
+  `-only-red` build is cut from. Every future upstream sync records the same one line, in the same
+  format, in that release's entry.
+
+## 记录约定 / Convention
+
+- 中文：以后每次同步上游，对应版本的日志都要写一行 `@realMisakaMikoto dsh-purge v<上游版本> Releases` +
+  上游 Release 链接；缺这行视为日志没写完，不发版。
+- English: every future upstream sync writes one line `@realMisakaMikoto dsh-purge v<upstream version>
+  Releases` plus the upstream release link; missing line = changelog incomplete, no release.
 
 # 1.2.4
 

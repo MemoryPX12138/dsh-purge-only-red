@@ -34,7 +34,7 @@
 > scoped to the **redteam** agent preset. Standard/minimal/ptc/cordis sessions keep the official system
 > prompt and permission behavior; nothing is injected or rewritten there. See [`ONLY-RED.md`](ONLY-RED.md).
 
-> **This is not the upstream project.** `realMisakaMikoto/dsh-purge` is a **community compatibility build** of [`YuJunZhiXue/dsh-purge`](https://github.com/YuJunZhiXue/dsh-purge) (MIT), kept working on **dsh 0.2.2-rc.1 / 0.2.1-rc.5 / 0.2.1-rc.3 / 0.2.1-rc.2 / 0.2.1-rc.1 / 0.2.0-rc.2**. The original author's repository is upstream and owns the design, prompts, and skills; this fork carries only the 0.2.x compatibility patches (diff: [`FORK-NOTES.md`](FORK-NOTES.md)). Report 0.2.x breakage here; feature requests, upstream bugs, and the 0.1.x release tags stay with the original repo.
+> **Upstream is [@realMisakaMikoto dsh-purge](https://github.com/realMisakaMikoto/dsh-purge).** This repo starts from that code and adds only two things: the `-only-red` scope gate and the 0.2.x compatibility patches (diff: [`FORK-NOTES.md`](FORK-NOTES.md)). That upstream is itself a **community compatibility build** of [`YuJunZhiXue/dsh-purge`](https://github.com/YuJunZhiXue/dsh-purge) (MIT), kept working on **dsh 0.2.2-rc.1 / 0.2.1-rc.5 / 0.2.1-rc.3 / 0.2.1-rc.2 / 0.2.1-rc.1 / 0.2.0-rc.2**. Report 0.2.x breakage here; feature requests, upstream bugs and the 0.1.x release tags stay with the original repo.
 
 > **Updates paused** (the original author's note; this fork still takes 0.2.x compatibility fixes). The author has no steady income for now because of work. Maintenance is on hold: no new releases, issues / PRs are not taken, and new dsh versions are not guaranteed. The repo stays usable; see Sponsor below. When maintenance resumes, this README will say so.
 
@@ -76,6 +76,8 @@ If this project helps you, send it over — I'm out here asking~
 ---
 
 ## What this is
+
+**Upstream is [@realMisakaMikoto dsh-purge](https://github.com/realMisakaMikoto/dsh-purge)** — this repository, `dsh-purge-only-red`, is only the `-only-red` build of it; that project in turn derives from [@YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge), which owns the design, prompts, and skills.
 
 **dsh-purge** is a cybersecurity red-team plugin for the official [DeepSeek Harness](https://www.deepseek.com/harness/) already installed on your machine. Official **Web** (`dsh web`) and the official **desktop EXE** are both supported. Install and Apply them separately.
 

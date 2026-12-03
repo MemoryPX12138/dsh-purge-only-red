@@ -1,6 +1,12 @@
 # FORK NOTES — 独立红队构建（dsh 0.2.2-rc.1 / 0.2.1-rc.5 / rc.3 / rc.2 / rc.1 / 0.2.0-rc.2）
 
-上游：<https://github.com/YuJunZhiXue/dsh-purge>（Apache-2.0，见 `docs/upstream-dsh-purge-LICENSE`）
+直接上游（本仓库 fork 来源）：<https://github.com/realMisakaMikoto/dsh-purge> —— 本仓库
+`dsh-purge-only-red` 只是它的 `-only-red` 构建：上游代码 + `-only-red` 作用域闸门。
+更上游（设计、提示词、技能的来源）：<https://github.com/YuJunZhiXue/dsh-purge>（Apache-2.0，见
+`docs/upstream-dsh-purge-LICENSE`）。
+**同步规矩**：每次同步上游，`release-notes.md` 对应版本必须写一行
+`@realMisakaMikoto dsh-purge v<上游版本> Releases` + 上游 Release 链接；`scripts/check-only-red.mjs`
+会校验这一行，缺了直接 FAIL。
 本仓库版本：`dsh-purge 1.2.4`。**1.2.0 起版本号分家**：不再跟随上游的 1.1.x 号段，上游只作为
 「宿主正确性」类修复的来源按需挑选（见下文「回灌」各节），不再是发布基线。
 支持面：**DSH 0.2.2-rc.1 / 0.2.1-rc.5 / rc.3 / rc.2 / rc.1 / 0.2.0-rc.2（desktop / `resources/app`）**。
