@@ -37,17 +37,33 @@ ptc / cordis / 任何非红队预设）保持 DSH 官方提示词、官方身份
 3. 行为日志：普通会话 `[assemble.scopeSkip]` + `[host.hungFn] tier=scope-off`；
    红队会话 `[inject.read] ... redteam=true`。
 4. 普通会话调用 `purge_apply` / `/purge` 会被拒绝。
-5. `node scripts/check-only-red.mjs`（仓库内自检）。
+5. `node scripts/check-only-red.mjs`（仓库内自检，CI 也跑）。
+
+## 构建 / 发布
+
+```bash
+node scripts/build-client.mjs     # 重新嵌入演练台 + 基址修复
+node scripts/run-checks.mjs       # 全量自检
+npm pack                          # 产出 dsh-purge-only-red-1.2.4-only-red.tgz
+git tag -a v1.2.4-only-red -m "dsh-purge-only-red 1.2.4-only-red"
+git push origin master only-red --tags   # Release workflow 在 master 上触发
+```
 
 ## 安装
 
+先卸掉旧的 `dsh-purge`（两者 client module、bundle 行会冲突），再装本构建：
+
 ```bash
-# 从 GitHub Release 的 tarball
+dsh plugin uninstall dsh-purge            # 若已装
 dsh plugin install https://github.com/MemoryPX12138/dsh-purge-only-red/releases/download/v1.2.4-only-red/dsh-purge-only-red-1.2.4-only-red.tgz
 ```
 
 安装后重启 dsh。`promptScope` 默认 `redteam`；需要回到上游行为时把
 `cordis.patch.yml` 的 `promptScope` 改成 `all`（或 `onlyRed: false`）。
+
+> **从 dsh-purge 升级**：旧安装的宿主文件里 #9 是无条件放行（旧 marker）。升级后如
+> `purge_status` 里 #9 显示 `skipped`，先 `purge_revert` 再 `purge_apply` 一次，
+> 让新构建写入按会话判定的版本；全新安装不受影响。
 
 ## 与上游差异
 
