@@ -20,6 +20,7 @@
   },
   "files": [
     "ONLY-RED.md",
+    "ONLY-RED.zh-CN.md",
     "lib",
     "!lib/default-prompt-inject.md",
     "bin",

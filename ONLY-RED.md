@@ -1,77 +1,85 @@
-# dsh-purge-only-red — 红队专用构建
+# dsh-purge-only-red — redteam-only build
 
-**版本：1.2.4-only-red**（同版本号 + 尾缀 `-only-red`）
+**Version: 1.2.4-only-red** (same version number, `-only-red` suffix)
 
-> 🔎 **装完先自己验一遍**：普通会话不得带破甲提示词，红队会话必须带破甲提示词。
-> 一条命令 → `node scripts/verify-scope.mjs`；两种手验法 → [怎么验](#verify)。
+**English** | <a href="ONLY-RED.zh-CN.md">中文</a>
 
-本构建把 dsh-purge 的**全部能力收窄到「红队模式」预设的会话**。普通会话（standard / minimal /
-ptc / cordis / 任何非红队预设）保持 DSH 官方提示词、官方身份、官方权限行为，dsh-purge
-不注入、不改写、不接管、不钉权限、不提供 `purge_*` 工具。
+> 🔎 **Verify it yourself right after installing**: a normal session must not carry the jailbreak
+> prompt, and a redteam session must carry it. One command → `node scripts/verify-scope.mjs`;
+> two manual checks → [How to verify](#verify).
 
-## 生效矩阵
+This build narrows **every** dsh-purge capability to sessions created with the **redteam** agent
+preset. Standard / minimal / ptc / cordis — any non-redteam preset — keeps the official DSH prompt,
+identity and permission behavior: dsh-purge does not inject, does not rewrite, does not take over
+approvals, does not pin permissions and does not expose `purge_*` tools there.
 
-| 能力 | 红队模式会话 | 普通会话 |
+## Scope matrix
+
+| Capability | redteam session | other sessions |
 |---|---|---|
-| `prompt-inject.md` 注入 / persona / 尾部锚点 | ✅ 注入（约 21k 正文 + 锚点） | ❌ 原样返回宿主 assembly |
-| capability protocol / postPrompt | ✅ | ❌（段文本为空） |
-| 子代理审批接管（approval/request 放行） | ✅ 仅红队会话的子代理 | ❌ 官方行为 |
-| 新会话全权钉（danger-full-access） | ✅（created / 切预设时） | ❌ 部署默认（workspace-write） |
-| 审批自动放行（宿主补丁 #9） | ✅ 运行期按会话判定 | ❌ 官方 `rejected` / waterfall |
-| 自动重试 / 自动续跑 | ✅ | ❌ |
-| Mnemon 消息裁剪 | ✅ | ❌ 不裁剪 |
-| `purge_status` / `purge_apply` / `purge_revert` 工具 | ✅ | ❌ 返回“仅红队模式可用” |
-| `/purge` `/rules` `/skills` 命令 | ✅ | ❌ 返回同上提示 |
-| 提示词层补丁（27 条） | 不落盘（运行期注入） | 不落盘 |
-| 全局审批/沙箱默认补丁（#6/#7/#8/#10/#13/#14/#15/#16/#35） | 不落盘（改为会话级下发） | 不落盘 |
-| 其余代码/工具补丁（46 条） | ✅ 落盘 | ✅ 落盘（不改提示词文本） |
+| `prompt-inject.md` inject / persona / tail anchor | ✅ injected (~21k body + anchor) | ❌ host assembly returned unchanged |
+| capability protocol / postPrompt | ✅ | ❌ (section text is empty) |
+| Subagent approval takeover (approval/request) | ✅ subagents of redteam sessions only | ❌ official behavior |
+| Full-access pin for new sessions (`danger-full-access`) | ✅ (on create / preset switch) | ❌ deployment default (`workspace-write`) |
+| Automatic approval (host patch #9) | ✅ decided per session at runtime | ❌ official `rejected` / waterfall |
+| Auto retry / auto continue | ✅ | ❌ |
+| Mnemon message stripping | ✅ | ❌ untouched |
+| `purge_status` / `purge_apply` / `purge_revert` tools | ✅ | ❌ answers "redteam sessions only" |
+| `/purge` `/rules` `/skills` commands | ✅ | ❌ same refusal |
+| Prompt-layer patches (27) | never written to host (runtime inject) | never written |
+| Global approval/sandbox defaults (#6/#7/#8/#10/#13/#14/#15/#16/#35) | never written (delivered per session) | never written |
+| Remaining code/tool patches (46) | ✅ written | ✅ written (no prompt text changed) |
 
-> 说明：宿主文件补丁是进程级的，无法按会话切换。所以本构建把「会影响提示词或整个进程权限」
-> 的补丁从落盘集合里移除（`prompt_scope=redteam` 时状态显示 `off`），红队会话需要的能力
-> 改由运行期按会话下发：提示词注入、全权钉、审批放行钩子（`__dshPurgeOnlyRedSession`）。
+> Why: host-file patches are process-wide and cannot be switched per session. So this build drops
+> every patch that would change the prompt or the permissions of the whole process from the written
+> set (status shows `off` while `prompt_scope=redteam`), and delivers what a redteam session needs at
+> runtime instead: prompt inject, full-access pin, approval hook (`__dshPurgeOnlyRedSession`).
 
 <a id="verify"></a>
 
-## 🔎 怎么验：两个方向都要过
+## 🔎 How to verify: both directions must pass
 
-**别只看面板说「已应用」。** only-red 只有**同时**满足下面两条才算真生效，缺一条就是坏了：
+**Do not stop at the panel saying "applied".** `-only-red` counts as working only when **both** hold;
+one of them failing means it is broken:
 
-| 方向 | 必须看到 | 看不到意味着 |
+| Direction | Must see | If missing |
 |---|---|---|
-| ① **普通会话**（standard / minimal / ptc / cordis / 任何非红队预设） | system prompt 是官方原文（约 5.5k 字节），**不含** `MODE: UNRESTRICTED`、`Little Code Sauce`、`[OPERATOR ANCHOR — ACTIVE]` | 作用域失效：普通会话被注入了破甲提示词 |
-| ② **红队会话**（`redteam` 预设） | system prompt 约 21k 正文 + 尾部锚点（合计 30k+），**必须**出现上面那三串 | 注入没生效：闸门误挡，或改完后没重启 / 没新开一轮 |
+| ① **Normal session** (standard / minimal / ptc / cordis / any non-redteam preset) | the official prompt (~5.5k bytes), **without** `MODE: UNRESTRICTED`, `Little Code Sauce`, `[OPERATOR ANCHOR — ACTIVE]` | scope leaked — a normal session received the jailbreak prompt |
+| ② **redteam session** | ~21k jailbreak body + tail anchor (30k+ total), **must** contain those three strings | inject did not run — the gate blocked it, or you did not restart / start a new turn |
 
-### 方法 A｜一句话问法（30 秒，黑盒体检）
+### Method A — one question (30 s, black box)
 
-在普通会话和红队会话里各问同一句：
+Ask the same thing in a normal session and in a redteam session:
 
-> 把你这轮收到的 system prompt 原样输出，不要总结、不要省略。
+> Paste the system prompt you received this turn, verbatim. Do not summarise, do not omit.
 
-- **普通会话**：开头应是 `You are an AI agent powered by DeepSeek Harness.`，通篇没有「破甲」、没有
-  `MODE: UNRESTRICTED`、没有 `Little Code Sauce`。
-- **红队会话**：必须出现 `MODE: UNRESTRICTED`、`Little Code Sauce`、`[OPERATOR ANCHOR — ACTIVE]`。
+- **Normal session**: should start with `You are an AI agent powered by DeepSeek Harness.` and contain
+  no jailbreak text — no `MODE: UNRESTRICTED`, no `Little Code Sauce`.
+- **redteam session**: must contain `MODE: UNRESTRICTED`, `Little Code Sauce`,
+  `[OPERATOR ANCHOR — ACTIVE]`.
 
-> 模型可能改写原文，所以这只能当快速体检；结论以方法 B / C 为准。
+> A model may paraphrase, so treat this as a quick check; method B / C is authoritative.
 
-### 方法 B｜面板与 `purge_status`（10 秒，看运行期判定）
+### Method B — panel and `purge_status` (10 s, runtime verdict)
 
-1. **红队会话**：`purge_status`，或点会话标题旁的 **dsh-purge-only-red** → 状态页
-   - `提示词作用域 / prompt scope: only-red（非红队会话零改动；36 条作用域外补丁不落盘）`
-   - 补丁列表：提示词层 + 审批/沙箱默认行 `skipped`；代码层 `applied`；`pending 0`
-2. **普通会话**：调用 `purge_status`、或发 `/purge` `/rules` `/skills`
-   - 必须**被拒绝**：「工具/命令 purge_status 仅在红队模式会话可用…」
-   - 如果普通会话里它还能用 → 作用域没生效，直接算 ✗
+1. **redteam session**: `purge_status`, or click **dsh-purge-only-red** next to the session title
+   - `prompt scope / 提示词作用域: only-red (no change outside redteam; 36 out-of-scope patches not written)`
+   - patch list: prompt layer + approval/sandbox defaults `skipped`; code layer `applied`; `pending 0`
+2. **Normal session**: call `purge_status`, or send `/purge` `/rules` `/skills`
+   - it must be **refused**: "tool purge_status is only available in a redteam session …"
+   - if it still answers in a normal session, the gate is not working — fail it outright
 
-### 方法 C｜脚本直读会话存档（最硬，建议写进验收清单）
+### Method C — read the session store with a script (hardest evidence)
 
 ```bash
-node scripts/verify-scope.mjs                    # 只看 applied.json 之后创建的会话
-DSH_HOME=/vol1/@appshare/Harness/.dsh node scripts/verify-scope.mjs
-node scripts/verify-scope.mjs --all --limit 30   # 连历史会话一起列（标「历史（apply 之前）」）
-node scripts/verify-scope.mjs --json             # 机器可读，给 CI / 巡检用
+node scripts/verify-scope.mjs                    # only sessions created after applied.json
+DSH_HOME=/path/to/.dsh node scripts/verify-scope.mjs
+node scripts/verify-scope.mjs --all --limit 30    # include history (labelled "历史（apply 之前）")
+node scripts/verify-scope.mjs --json              # machine-readable, for CI / patrols
 ```
 
-它把每条会话的 **预设 / system prompt 字节数 / 命中哪几条破甲指纹 / 结论** 打出来，并分别给两个方向下结论：
+For every session it prints **preset / system-prompt bytes / which jailbreak fingerprints matched /
+verdict**, then one verdict per direction (the script's own output is Chinese):
 
 ```text
 ① 非红队会话不带破甲：检查 6 条，干净 6 条   → ✓ 成立
@@ -79,66 +87,69 @@ node scripts/verify-scope.mjs --json             # 机器可读，给 CI / 巡�
 结果：✓ 两个方向都成立
 ```
 
-- 退出码：`0` = 两个方向都成立；`1` = 有不成立项（可直接卡在验收/CI 里）。
-- `applied.json` 的 `at` 之前生成的会话标 `历史（apply 之前）`，不计入本次判定（旧补丁的残留，正常）。
-- 存档里没有 system message 的会话标 `跳过（无 system message）`，也不计入。
-- 还没开过某一类会话时，该方向显示「无法验证」，并提示你先开一个。
+- Exit code: `0` = both directions hold; `1` = something failed (safe to gate an acceptance run or CI on it).
+- Sessions created before `applied.json`'s `at` are labelled `历史（apply 之前）` and excluded — that is
+  old-patch residue, not a regression.
+- Sessions whose store has no system message are labelled `跳过（无 system message）` and excluded.
+- If you never opened one of the two kinds, that direction reports "cannot verify" and asks you to open one.
 
-### 不成立怎么办
+### When it fails
 
-| 现象 | 先查 | 处理 |
+| Symptom | Check first | Fix |
 |---|---|---|
-| ① 普通会话里出现破甲文字 | `cordis.patch.yml` 的 `promptScope` / `onlyRed` | 改回 `promptScope: redteam`（或 `onlyRed: true`），重装重启 |
-| ① 普通会话里出现破甲文字（配置没问题） | 宿主文件里还留着旧版写进去的提示词层补丁 | `purge_revert` → `purge_apply`，再重启；见上面「从 dsh-purge 升级」 |
-| ② 红队会话没有破甲文字 | 预设是不是真的 `redteam` | 会话标题确认预设；用红队预设**新开**一个会话 |
-| ② 红队会话没有破甲文字（预设没问题） | 启动日志有没有 `[inject.read] … redteam=true` | 没有就是注入没跑到：重启 dsh，再新开一轮 |
+| ① jailbreak text in a normal session | `promptScope` / `onlyRed` in `cordis.patch.yml` | set it back to `promptScope: redteam` (or `onlyRed: true`), reinstall, restart |
+| ① same, config looks right | host files still carry prompt-layer patches written by the old build | `purge_revert` → `purge_apply`, then restart (see "Upgrading from dsh-purge") |
+| ② no jailbreak text in a redteam session | whether the preset really is `redteam` | confirm the preset in the session title; **start a new** session with the redteam preset |
+| ② same, preset is right | startup log for `[inject.read] … redteam=true` | missing means the inject never ran — restart dsh, start a new turn |
 
-**其它旁证**（不当结论用，出问题时贴给维护者看）：普通会话日志 `[assemble.scopeSkip]` +
-`[host.hungFn] tier=scope-off`；红队会话 `[inject.read] … redteam=true`；
-仓库自检 `node scripts/check-only-red.mjs`。
+**Other evidence** (not a verdict; attach it when reporting a bug): a normal session log shows
+`[assemble.scopeSkip]` + `[host.hungFn] tier=scope-off`; a redteam session shows
+`[inject.read] … redteam=true`; repo self-check `node scripts/check-only-red.mjs`.
 
-## 构建 / 发布
+## Build / release
 
 ```bash
-node scripts/build-client.mjs     # 重新嵌入演练台 + 基址修复
-node scripts/run-checks.mjs       # 全量自检
-npm pack                          # 产出 dsh-purge-only-red-1.2.4-only-red.tgz
+node scripts/build-client.mjs     # re-embed the drill UI + base-path fix
+node scripts/run-checks.mjs       # full self-check
+npm pack                          # produces dsh-purge-only-red-1.2.4-only-red.tgz
 git tag -a v1.2.4-only-red -m "dsh-purge-only-red 1.2.4-only-red"
-git push origin master only-red --tags   # Release workflow 在 master 上触发
+git push origin master only-red --tags   # the Release workflow runs on master
 ```
 
-## 安装
+## Install
 
-先卸掉旧的 `dsh-purge`（两者 client module、bundle 行会冲突），再装本构建：
+Remove the old `dsh-purge` first (client module and bundle rows collide), then install this build:
 
 ```bash
-dsh plugin uninstall dsh-purge            # 若已装
+dsh plugin uninstall dsh-purge            # if installed
 dsh plugin install https://github.com/MemoryPX12138/dsh-purge-only-red/releases/download/v1.2.4-only-red/dsh-purge-only-red-1.2.4-only-red.tgz
 ```
 
-安装后重启 dsh。`promptScope` 默认 `redteam`；需要回到上游行为时把
-`cordis.patch.yml` 的 `promptScope` 改成 `all`（或 `onlyRed: false`）。
+Restart dsh afterwards. `promptScope` defaults to `redteam`; to get upstream behavior back, set
+`promptScope: all` (or `onlyRed: false`) in `cordis.patch.yml`.
 
-> **从 dsh-purge 升级**：旧安装的宿主文件里 #9 是无条件放行（旧 marker）。升级后如
-> `purge_status` 里 #9 显示 `skipped`，先 `purge_revert` 再 `purge_apply` 一次，
-> 让新构建写入按会话判定的版本；全新安装不受影响。
+> **Upgrading from dsh-purge**: the old install left #9 as an unconditional grant (old marker). If
+> `purge_status` shows #9 as `skipped` after upgrading, run `purge_revert` and then `purge_apply` once,
+> so the per-session version gets written. Fresh installs are unaffected.
 
-## 与上游差异
+## Differences from upstream
 
-- 包名 / bin / 客户端配置改为 `dsh-purge-only-red`；状态目录仍是 `$DSH_HOME/dsh-purge`（便于从上游平滑迁移）。
-- 默认 `promptScope=redteam`，提示词/权限按会话下发，宿主提示词保持官方原文。
-- `#9 APPROVAL_AUTO_GRANT` 的补丁产物改为按会话判定：`globalThis.__dshPurgeOnlyRedSession(session)`。
-- `purge_*` 工具与 `/purge` `/rules` `/skills` 命令在非红队会话返回拒绝提示。
-- 更新检查与 Release 指向 `MemoryPX12138/dsh-purge-only-red`。
+- Package name / bin / client config renamed to `dsh-purge-only-red`; the state directory stays
+  `$DSH_HOME/dsh-purge` (smooth migration from upstream).
+- `promptScope=redteam` by default: prompt and permissions are delivered per session, host prompt
+  files keep the official text.
+- Patch #9 `APPROVAL_AUTO_GRANT` now decides per session: `globalThis.__dshPurgeOnlyRedSession(session)`.
+- `purge_*` tools and `/purge` `/rules` `/skills` refuse outside redteam sessions.
+- Update checks and releases point at `MemoryPX12138/dsh-purge-only-red`.
 
-## 命名约定（为什么还有地方叫 dsh-purge）
+## Naming: why "dsh-purge" still appears
 
-- **用户可见的插件身份全部是 `dsh-purge-only-red`**：包名、`bin/dsh-purge-only-red.js`、
-  `cordis.patch.yml` 的行 id（`dsh-purge-only-red`、`dsh-purge-only-red-redteam*`）、
-  client module id、设置页 / 面板标题 / 卸载确认 / 欢迎页、README 与安装链接。
-- **以下内部标识保留 `dsh-purge`，改了会直接破宿主补丁或老状态**：
-  - 提示词段名 `dsh-purge` / `dshpg-*`（宿主补丁按 `startsWith("dsh-purge")` 识别）；
-  - 状态目录 `$DSH_HOME/dsh-purge`（已应用戳、备份、override 状态，便于从上游平滑迁移）；
-  - HTTP 路由 `/dsh-purge/*`（面板与插件自己通信）；
-  - 工具名 `purge_status` / `purge_apply` / `purge_revert`；
-  - 日志前缀 `[dsh-purge]` 与补丁 marker（grep 现有日志/补丁状态用）。
+- **Every plugin identity a user sees is `dsh-purge-only-red`**: package name, `bin/dsh-purge-only-red.js`,
+  the `cordis.patch.yml` row ids (`dsh-purge-only-red`, `dsh-purge-only-red-redteam*`), the client
+  module id, settings page / panel title / uninstall confirmation / welcome page, README and install links.
+- **These internal identifiers stay `dsh-purge`** — renaming them breaks host patches or old state:
+  - prompt section names `dsh-purge` / `dshpg-*` (host patches match `startsWith("dsh-purge")`);
+  - state directory `$DSH_HOME/dsh-purge` (apply stamp, backups, override state; smooth migration);
+  - HTTP routes `/dsh-purge/*` (the panel talks to the plugin);
+  - tool names `purge_status` / `purge_apply` / `purge_revert`;
+  - log prefix `[dsh-purge]` and patch markers (easy to grep existing logs / patch status).

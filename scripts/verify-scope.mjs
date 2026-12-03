@@ -253,7 +253,7 @@ console.log("");
 const partial = (dir1.skipped || dir2.skipped) && ok;
 console.log(
   !ok
-    ? "结果：✗ 有不成立项，按上面的结论逐条排查（见 ONLY-RED.md「怎么验」一节）"
+    ? "结果：✗ 有不成立项，按上面的结论逐条排查（见 ONLY-RED.zh-CN.md / ONLY-RED.md 的「怎么验」一节）"
     : partial
       ? "结果：✓ 已检查的方向都成立（另一个方向还没会话可查，按上面提示各开一个再跑一次）"
       : "结果：✓ 两个方向都成立",

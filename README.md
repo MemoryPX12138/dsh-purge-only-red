@@ -32,7 +32,7 @@
 > **This is the `-only-red` build.** Every dsh-purge capability — prompt injection, persona and anchor,
 > capability protocol, subagent approval takeover, full-access pin, auto-continue, `purge_*` tools — is
 > scoped to the **redteam** agent preset. Standard/minimal/ptc/cordis sessions keep the official system
-> prompt and permission behavior; nothing is injected or rewritten there. See [`ONLY-RED.md`](ONLY-RED.md).
+> prompt and permission behavior; nothing is injected or rewritten there. See [`ONLY-RED.md`](ONLY-RED.md) (中文版: [`ONLY-RED.zh-CN.md`](ONLY-RED.zh-CN.md)).
 
 > **Upstream is [@realMisakaMikoto dsh-purge](https://github.com/realMisakaMikoto/dsh-purge).** This repo starts from that code and adds only two things: the `-only-red` scope gate and the 0.2.x compatibility patches (diff: [`FORK-NOTES.md`](FORK-NOTES.md)). That upstream is itself a **community compatibility build** of [`YuJunZhiXue/dsh-purge`](https://github.com/YuJunZhiXue/dsh-purge) (MIT), kept working on **dsh 0.2.2-rc.1 / 0.2.1-rc.5 / 0.2.1-rc.3 / 0.2.1-rc.2 / 0.2.1-rc.1 / 0.2.0-rc.2**. Report 0.2.x breakage here; feature requests, upstream bugs and the 0.1.x release tags stay with the original repo.
 

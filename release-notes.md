@@ -4,7 +4,7 @@
 
 - 🔎 **验过再用**：① 普通会话不得带破甲提示词（官方原文，约 5.5k）；② 红队会话必须带破甲提示词（`MODE: UNRESTRICTED`、`Little Code Sauce`、`[OPERATOR ANCHOR — ACTIVE]`）。
   一条命令 `node scripts/verify-scope.mjs` 给两个方向各下 PASS/FAIL（退出码 0/1）；手验法与不成立时的排查表见
-  [`ONLY-RED.md#verify`](ONLY-RED.md#verify) 与 README「🔎 怎么验 only-red 真的生效」。
+  [`ONLY-RED.zh-CN.md#verify`](ONLY-RED.zh-CN.md#verify) 与 README「🔎 怎么验 only-red 真的生效」。
 - **only-red 构建**：dsh-purge 的全部能力只在「红队模式」预设会话生效，普通会话保持官方提示词与官方权限行为。
   - 运行期闸门：注入 / persona / 锚点 / capability / postPrompt / 子代理审批接管 / 全权钉 / 自动续跑 / mnemon 裁剪
     全部按会话判定；非红队会话 `system-prompt/assemble` 原样返回。

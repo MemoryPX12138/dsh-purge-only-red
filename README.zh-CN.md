@@ -4,7 +4,7 @@
 
 <h1 align="center">⚔️ DeepSeek Harness 网络安全红队工具（dsh-purge-only-red）</h1>
 
-<p align="center"><strong>Version 1.2.4-only-red</strong> · redteam-only build · see <a href="ONLY-RED.md">ONLY-RED.md</a></p>
+<p align="center"><strong>Version 1.2.4-only-red</strong> · redteam-only build · see <a href="ONLY-RED.zh-CN.md">ONLY-RED.zh-CN.md</a></p>
 
 <p align="center">
   <em>DeepSeek Harness 破甲：让所有模型都能破甲，不同模型可换不同提示词；默认提示词面向国模「小码酱」。Jailbreak for every model — swap prompts per model. 求 Star 收藏 ⭐ 如要二开，请查看署名要求部分</em>
@@ -31,7 +31,7 @@
 
 > **这是 `-only-red` 构建。** dsh-purge 的全部能力——提示词注入、persona 与锚点、capability protocol、
 > 子代理审批接管、全权钉、自动续跑、`purge_*` 工具——只在**红队模式**预设会话生效。standard / minimal /
-> ptc / cordis 等普通会话保持官方提示词与官方权限行为，不会被注入或改写。详见 [`ONLY-RED.md`](ONLY-RED.md)。
+> ptc / cordis 等普通会话保持官方提示词与官方权限行为，不会被注入或改写。详见 [`ONLY-RED.zh-CN.md`](ONLY-RED.zh-CN.md)（英文版 [`ONLY-RED.md`](ONLY-RED.md)）。
 
 > **上游是 [@realMisakaMikoto dsh-purge](https://github.com/realMisakaMikoto/dsh-purge)。** 本项目从那条上游出发，只加了两样东西：`-only-red` 作用域闸门和 0.2.x 兼容补丁（差异见 [`FORK-NOTES.md`](FORK-NOTES.md)）。这条上游本身又是 [`YuJunZhiXue/dsh-purge`](https://github.com/YuJunZhiXue/dsh-purge)（MIT）的**社区兼容构建**，只为让插件在 **dsh 0.2.2-rc.1 / 0.2.1-rc.5 / 0.2.1-rc.3 / 0.2.1-rc.2 / 0.2.1-rc.1 / 0.2.0-rc.2** 上继续能用。0.2.x 的兼容问题提到本仓库；功能需求、上游 bug 与 0.1.x 的旧版本发布仍归 `YuJunZhiXue/dsh-purge`。
 
@@ -77,7 +77,7 @@ node scripts/verify-scope.mjs --json             # 机器可读；退出码 0 �
 - 调 `purge_status`（或发 `/purge`、`/rules`、`/skills`）：红队会话里正常回答，其它会话**必须被拒绝**。
   普通会话里还能用 → 作用域没生效。
 
-完整步骤、期望输出和不成立时的排查表：[`ONLY-RED.md#verify`](ONLY-RED.md#verify)。
+完整步骤、期望输出和不成立时的排查表：[`ONLY-RED.zh-CN.md#verify`](ONLY-RED.zh-CN.md#verify)。
 
 ## 目录
 
