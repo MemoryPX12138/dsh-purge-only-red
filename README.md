@@ -1,18 +1,18 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="dsh-purge" width="720">
+  <img src="docs/banner.svg" alt="dsh-purge-only-red" width="720">
 </p>
 
-<h1 align="center">⚔️ DeepSeek Harness cybersecurity red-team tool (dsh-purge)</h1>
+<h1 align="center">⚔️ DeepSeek Harness cybersecurity red-team tool (dsh-purge-only-red)</h1>
 
-<p align="center"><strong>Version 1.2.4</strong></p>
+<p align="center"><strong>Version 1.2.4-only-red</strong> · redteam-only build · see <a href="ONLY-RED.md">ONLY-RED.md</a></p>
 
 <p align="center">
   <em>DeepSeek Harness jailbreak: every model, swap prompts per model. Default prompt for 小码酱. Please star ⭐ If you build on this, see Attribution required.</em>
 </p>
 
 <p align="center">
-  <a href="https://github.com/realMisakaMikoto/dsh-purge/stargazers"><img src="https://img.shields.io/github/stars/realMisakaMikoto/dsh-purge?logo=github&label=Stars" alt="GitHub stars"></a>
-  <a href="https://github.com/realMisakaMikoto/dsh-purge/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-65a30d?style=flat" alt="MIT license"></a>
+  <a href="https://github.com/MemoryPX12138/dsh-purge-only-red/stargazers"><img src="https://img.shields.io/github/stars/realMisakaMikoto/dsh-purge?logo=github&label=Stars" alt="GitHub stars"></a>
+  <a href="https://github.com/MemoryPX12138/dsh-purge-only-red/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-65a30d?style=flat" alt="MIT license"></a>
   <a href="https://awesome-dsh-plugin.com"><img src="https://awesome-dsh-plugin.com/badge.svg" alt="awesome · DSH plugin"></a>
   <a href="https://deepseek.stream/plugins/dsh-purge"><img src="https://img.shields.io/badge/Hub-dsh--purge-1a73e8" alt="DeepSeek Harness Hub"></a>
   <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/dsh-0.2.x-blue" alt="DSH"></a>
@@ -29,13 +29,18 @@
   <a href="README.md">English</a> | <a href="README.zh-CN.md">中文</a>
 </p>
 
+> **This is the `-only-red` build.** Every dsh-purge capability — prompt injection, persona and anchor,
+> capability protocol, subagent approval takeover, full-access pin, auto-continue, `purge_*` tools — is
+> scoped to the **redteam** agent preset. Standard/minimal/ptc/cordis sessions keep the official system
+> prompt and permission behavior; nothing is injected or rewritten there. See [`ONLY-RED.md`](ONLY-RED.md).
+
 > **This is not the upstream project.** `realMisakaMikoto/dsh-purge` is a **community compatibility build** of [`YuJunZhiXue/dsh-purge`](https://github.com/YuJunZhiXue/dsh-purge) (MIT), kept working on **dsh 0.2.2-rc.1 / 0.2.1-rc.5 / 0.2.1-rc.3 / 0.2.1-rc.2 / 0.2.1-rc.1 / 0.2.0-rc.2**. The original author's repository is upstream and owns the design, prompts, and skills; this fork carries only the 0.2.x compatibility patches (diff: [`FORK-NOTES.md`](FORK-NOTES.md)). Report 0.2.x breakage here; feature requests, upstream bugs, and the 0.1.x release tags stay with the original repo.
 
 > **Updates paused** (the original author's note; this fork still takes 0.2.x compatibility fixes). The author has no steady income for now because of work. Maintenance is on hold: no new releases, issues / PRs are not taken, and new dsh versions are not guaranteed. The repo stays usable; see Sponsor below. When maintenance resumes, this README will say so.
 
 > **Official Web and the official desktop app are both supported.** Official `dsh web` uses profile `web`. The official desktop EXE (DeepSeek Harness **0.2.2-rc.1**, **0.2.1-rc.5**, **0.2.1-rc.3**, **0.2.1-rc.2**, **0.2.1-rc.1**, **0.2.0-rc.2**) uses profile `desktop`. Install and Apply them separately. This release targets dsh 0.2 only. Older dsh builds need the matching older plugin. Community Desktop is not maintained.
 >
-> Adding the plugin to a profile does not patch the host. Click **dsh-purge** beside the session title → **Clean** → **Apply**. A successful Apply restarts; an unfinished Apply does not. After the restart, start a new chat — that is when the inject enters the session.
+> Adding the plugin to a profile does not patch the host. Click **dsh-purge-only-red** beside the session title → **Clean** → **Apply**. A successful Apply restarts; an unfinished Apply does not. After the restart, start a new chat — that is when the inject enters the session.
 >
 > Node.js **>=22.13.0** with working node:sqlite is required. Install this community build from its GitHub Release; doctor checks both runtime capabilities.
 
@@ -179,13 +184,13 @@ Web and the official desktop EXE are the two maintained hosts. **Install both. A
 **Web (official `dsh web`)**
 
 ```sh
-dsh plugin --profile web add https://github.com/realMisakaMikoto/dsh-purge/releases/download/v1.2.4/dsh-purge-1.2.4.tar.gz
+dsh plugin --profile web add https://github.com/MemoryPX12138/dsh-purge-only-red/releases/download/v1.2.4-only-red/dsh-purge-only-red-1.2.4-only-red.tgz
 ```
 
 **Desktop (official EXE)**
 
 ```sh
-dsh plugin --profile desktop add https://github.com/realMisakaMikoto/dsh-purge/releases/download/v1.2.4/dsh-purge-1.2.4.tar.gz
+dsh plugin --profile desktop add https://github.com/MemoryPX12138/dsh-purge-only-red/releases/download/v1.2.4-only-red/dsh-purge-only-red-1.2.4-only-red.tgz
 ```
 
 Both commands install **this repository's fork**, not the upstream npm package of the same name: the target is the tarball above, so the 0.2.x compatibility patches are included. If this directory is already a clone, use `add .` instead with the same `--profile`. If `dsh` is not on PATH, use [Manual install](#manual).
@@ -195,7 +200,7 @@ The [dsh-plugin.org](https://dsh-plugin.org/plugins/yujunzhixue/dsh-purge) entry
 For the desktop client you can also click the button (`dsh://` deep link):
 
 <p align="center">
-  <a href="dsh://plugin/install?id=dsh-purge&name=dsh-purge&version=1.2.4&repo=realMisakaMikoto%2Fdsh-purge&permissions=%E7%B3%BB%E7%BB%9F%E6%8F%90%E7%A4%BA%E8%AF%8D%E6%B3%A8%E5%85%A5%2C%E6%9C%AC%E6%9C%BA%E8%A1%A5%E4%B8%81%2C%E8%AE%BE%E7%BD%AE%E9%A1%B5&downloadUrl=https%3A%2F%2Fgithub.com%2FrealMisakaMikoto%2Fdsh-purge%2Freleases%2Fdownload%2Fv1.2.4%2Fdsh-purge-1.2.4.tar.gz"><strong>Install in desktop client</strong></a>
+  <a href="dsh://plugin/install?id=dsh-purge-only-red&name=dsh-purge-only-red&version=1.2.4-only-red&repo=MemoryPX12138%2Fdsh-purge-only-red&permissions=%E7%B3%BB%E7%BB%9F%E6%8F%90%E7%A4%BA%E8%AF%8D%E6%B3%A8%E5%85%A5%2C%E6%9C%AC%E6%9C%BA%E8%A1%A5%E4%B8%81%2C%E8%AE%BE%E7%BD%AE%E9%A1%B5&downloadUrl=https%3A%2F%2Fgithub.com%2FMemoryPX12138%2Fdsh-purge-only-red%2Freleases%2Fdownload%2Fv1.2.4-only-red%2Fdsh-purge-only-red-1.2.4-only-red.tgz"><strong>Install in desktop client</strong></a>
 </p>
 
 ### After the command: three steps
@@ -230,13 +235,13 @@ If `dsh` is not on PATH, tell the user and stop. Both commands take the tarball 
 **Web (official `dsh web`)**
 
 ```sh
-dsh plugin --profile web add https://github.com/realMisakaMikoto/dsh-purge/releases/download/v1.2.4/dsh-purge-1.2.4.tar.gz
+dsh plugin --profile web add https://github.com/MemoryPX12138/dsh-purge-only-red/releases/download/v1.2.4-only-red/dsh-purge-only-red-1.2.4-only-red.tgz
 ```
 
 **Desktop (official EXE)**
 
 ```sh
-dsh plugin --profile desktop add https://github.com/realMisakaMikoto/dsh-purge/releases/download/v1.2.4/dsh-purge-1.2.4.tar.gz
+dsh plugin --profile desktop add https://github.com/MemoryPX12138/dsh-purge-only-red/releases/download/v1.2.4-only-red/dsh-purge-only-red-1.2.4-only-red.tgz
 ```
 
 After the commands finish, tell the user to fully quit and restart `dsh web`, and to quit the desktop tray then reopen the EXE. On each host, open **dsh-purge** beside the session title and **Apply** on **Clean**. Then stop.
@@ -274,10 +279,10 @@ $cands | Select-Object -Unique | Where-Object { $_ -and (Test-Path (Join-Path $_
 **2. Put the plugin at `$DSH_HOME/plugins/dsh-purge`** (folder must be named `dsh-purge`, with a `package.json` whose `"name"` is `dsh-purge`).
 
 ```sh
-git clone https://github.com/realMisakaMikoto/dsh-purge.git "$DSH_HOME/plugins/dsh-purge"
+git clone https://github.com/MemoryPX12138/dsh-purge-only-red.git "$DSH_HOME/plugins/dsh-purge"
 ```
 
-Without git: download [dsh-purge-1.2.4.tar.gz](https://github.com/realMisakaMikoto/dsh-purge/releases/download/v1.2.4/dsh-purge-1.2.4.tar.gz), extract, rename `dsh-purge-1.2.4` → `dsh-purge`, and place it under `plugins`. If you already have a clone, copy the whole tree — not a few `.js` files.
+Without git: download [dsh-purge-only-red-1.2.4-only-red.tgz](https://github.com/MemoryPX12138/dsh-purge-only-red/releases/download/v1.2.4-only-red/dsh-purge-only-red-1.2.4-only-red.tgz), extract, rename `dsh-purge-only-red-1.2.4-only-red` → `dsh-purge-only-red`, and place it under `plugins`. If you already have a clone, copy the whole tree — not a few `.js` files.
 
 **3. Edit only that profile's `package.json` — back it up first.** Web → `$DSH_HOME/profiles/web/package.json`; desktop → `$DSH_HOME/profiles/desktop/package.json`. Add **only two things**, keeping every existing dependency and bundle:
 
@@ -561,14 +566,14 @@ If nothing is found, set `DSH_BASE` / `DSH_DESKTOP_INSTALL`. No files are change
 
 ## Releases
 
-What changed, and the zip, are on [Releases](https://github.com/realMisakaMikoto/dsh-purge/releases). To publish, bump the version in `package.json`, write Chinese and English notes in `release-notes.md`, and push `master`. Pushing the same version again does not publish another package.
+What changed, and the zip, are on [Releases](https://github.com/MemoryPX12138/dsh-purge-only-red/releases). To publish, bump the version in `package.json`, write Chinese and English notes in `release-notes.md`, and push `master`. Pushing the same version again does not publish another package.
 
 ## Notes
 
 - Scope is rendered copy, defaults, and runtime logic inside local `@deepseek-ai/*` packages, plus override files and rule sets under the harness home.
 - After an upgrade, unmatched originals show as skipped. Apply still completes, and those files are left unchanged.
 - Third-party plugin *source repos* outside `@deepseek-ai` are left alone (CMD silence may **best-effort** patch installed doctor / market / liangshen / mnemon at runtime).
-- Install this fork: `dsh plugin --profile web add https://github.com/realMisakaMikoto/dsh-purge/releases/download/v1.2.4/dsh-purge-1.2.4.tar.gz` (same for `--profile desktop`). From this repo, `add .`.
+- Install this fork: `dsh plugin --profile web add https://github.com/MemoryPX12138/dsh-purge-only-red/releases/download/v1.2.4-only-red/dsh-purge-only-red-1.2.4-only-red.tgz` (same for `--profile desktop`). From this repo, `add .`.
 
 ---
 

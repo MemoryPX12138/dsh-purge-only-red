@@ -72,3 +72,15 @@ dsh plugin install https://github.com/MemoryPX12138/dsh-purge-only-red/releases/
 - `#9 APPROVAL_AUTO_GRANT` 的补丁产物改为按会话判定：`globalThis.__dshPurgeOnlyRedSession(session)`。
 - `purge_*` 工具与 `/purge` `/rules` `/skills` 命令在非红队会话返回拒绝提示。
 - 更新检查与 Release 指向 `MemoryPX12138/dsh-purge-only-red`。
+
+## 命名约定（为什么还有地方叫 dsh-purge）
+
+- **用户可见的插件身份全部是 `dsh-purge-only-red`**：包名、`bin/dsh-purge-only-red.js`、
+  `cordis.patch.yml` 的行 id（`dsh-purge-only-red`、`dsh-purge-only-red-redteam*`）、
+  client module id、设置页 / 面板标题 / 卸载确认 / 欢迎页、README 与安装链接。
+- **以下内部标识保留 `dsh-purge`，改了会直接破宿主补丁或老状态**：
+  - 提示词段名 `dsh-purge` / `dshpg-*`（宿主补丁按 `startsWith("dsh-purge")` 识别）；
+  - 状态目录 `$DSH_HOME/dsh-purge`（已应用戳、备份、override 状态，便于从上游平滑迁移）；
+  - HTTP 路由 `/dsh-purge/*`（面板与插件自己通信）；
+  - 工具名 `purge_status` / `purge_apply` / `purge_revert`；
+  - 日志前缀 `[dsh-purge]` 与补丁 marker（grep 现有日志/补丁状态用）。

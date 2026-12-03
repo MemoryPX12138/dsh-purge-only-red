@@ -28,11 +28,11 @@
 # 不再改宿主的 system-prompt 配置（官方默认就是 includeHarnessIdentity=false /
 # personaPrefix=""）。身份与注入由红队会话运行期下发，普通会话保持官方原样。
 
-- id: dsh-purge
+- id: dsh-purge-only-red
   inject: [systemPrompt, tools]
 
 - insert:
-    - id: dsh-purge
+    - id: dsh-purge-only-red
       name: 'dsh-purge-only-red'
       inject: [systemPrompt, tools]
       config:
@@ -56,15 +56,15 @@
         hooksDenyBypass: true
 
     # 演练台：预设 + 技能落地（本插件 lib/redteam）
-    - id: dsh-purge-redteam
+    - id: dsh-purge-only-red-redteam
       name: dsh-purge-only-red/redteam
 
     # 演练台事实库（SQLite），数据在 $DSH_HOME/redteam
-    - id: dsh-purge-redteam-store
+    - id: dsh-purge-only-red-redteam-store
       name: dsh-purge-only-red/redteam/store
       config:
         root: !!js dshHomePath('redteam')
 
     # 演练台 HTTP 桥 POST /redteam/api
-    - id: dsh-purge-redteam-ui
+    - id: dsh-purge-only-red-redteam-ui
       name: dsh-purge-only-red/redteam/ui

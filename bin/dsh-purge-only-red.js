@@ -4,6 +4,7 @@ import * as core from "../lib/core.js";
 import * as rules from "../lib/rules.js";
 import * as doctor from "../lib/doctor.js";
 import path from "node:path";
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { runtimeChecks } from "../lib/runtime-check.js";
 
@@ -37,7 +38,7 @@ function printHosts(hosts) {
 
 function printStatus(state) {
   const out = [];
-  out.push("dsh-purge 状态 / Status");
+  out.push("dsh-purge-only-red 状态 / Status");
   out.push("  宿主 / surface " + (state.surface || "web"));
   out.push("  DSH_HOME      " + state.dsh_home);
   out.push("  Activation    " + (state.patches_active ? "active"
@@ -78,20 +79,20 @@ async function main() {
   const saveBaseline = args.includes("--save-baseline");
 
   if (mode === "--help" || args.includes("-h")) {
-    console.log(`dsh-purge 用法:
-  dsh-purge --status            显示状态（含多宿主清单）
-  dsh-purge --status --base DIR  只报告指定 @deepseek-ai 目录
-  dsh-purge --status --json      Read-only JSON status
-  dsh-purge --doctor            Read-only health checks; exit 1 on failure
-  dsh-purge --doctor --json      JSON health checks, with state and check rows
-  dsh-purge --doctor --repo DIR  Verify installed packages resolve to this checkout
-  dsh-purge --doctor --save-baseline  Save a healthy host baseline
-  dsh-purge --surface desktop   强制按桌面宿主解析（默认自动判断）
-  dsh-purge --apply             应用全部清洗（提示词+代码+shim+override）
-  dsh-purge --revert            回滚还原
-  dsh-purge --uninstall         卸载插件（已应用则先还原）
-  dsh-purge --edit              编辑注入文件 prompt-inject.md
-  dsh-purge --help              帮助`);
+    console.log(`dsh-purge-only-red 用法:
+  dsh-purge-only-red --status            显示状态（含多宿主清单）
+  dsh-purge-only-red --status --base DIR  只报告指定 @deepseek-ai 目录
+  dsh-purge-only-red --status --json      Read-only JSON status
+  dsh-purge-only-red --doctor            Read-only health checks; exit 1 on failure
+  dsh-purge-only-red --doctor --json      JSON health checks, with state and check rows
+  dsh-purge-only-red --doctor --repo DIR  Verify installed packages resolve to this checkout
+  dsh-purge-only-red --doctor --save-baseline  Save a healthy host baseline
+  dsh-purge-only-red --surface desktop   强制按桌面宿主解析（默认自动判断）
+  dsh-purge-only-red --apply             应用全部清洗（提示词+代码+shim+override）
+  dsh-purge-only-red --revert            回滚还原
+  dsh-purge-only-red --uninstall         卸载插件（已应用则先还原）
+  dsh-purge-only-red --edit              编辑注入文件 prompt-inject.md
+  dsh-purge-only-red --help              帮助`);
     return;
   }
 
@@ -118,7 +119,9 @@ async function main() {
     const home = state.dsh_home;
     const linkPaths = [];
     if (wantRepo) {
-      linkPaths.push(path.join(home, "plugins", "dsh-purge"));
+      linkPaths.push(path.join(home, "plugins", "dsh-purge-only-red"));
+      const legacyPlugin = path.join(home, "plugins", "dsh-purge");
+      if (existsSync(legacyPlugin)) linkPaths.push(legacyPlugin);
       const profile = state.surface === "desktop" ? "desktop" : "web";
       const profileFile = path.join(home, "profiles", profile, "package.json");
       let installed = path.join(path.dirname(profileFile), "node_modules", "dsh-purge-only-red");
@@ -243,6 +246,6 @@ async function main() {
 }
 
 main().catch((e) => {
-  console.error("[dsh-purge] error:", e);
+  console.error("[dsh-purge-only-red] error:", e);
   process.exit(1);
 });

@@ -64,6 +64,11 @@ check("版本 1.2.4-only-red", pkg.version === "1.2.4-only-red");
 const patchYml = read("cordis.patch.yml");
 check("配置 onlyRed: true", /onlyRed:\s*true/.test(patchYml));
 check("配置 promptScope: redteam", /promptScope:\s*redteam/.test(patchYml));
+check("bundle 行 id 用新名", patchYml.includes("id: dsh-purge-only-red"));
+check("bundle 里没有旧行 id", !/id: dsh-purge\n/.test(patchYml));
+check("client module id 用新名", read("client.js").startsWith('window.__ModuleLoader__.load({ id: "dsh-purge-only-red"'));
+check("client 展示名用新名", read("client.js").includes('const name = "dsh-purge-only-red"'));
+check("bin 文件已改名", pkg.bin["dsh-purge-only-red"] === "bin/dsh-purge-only-red.js");
 
 console.log(failed ? `\n${failed} 项失败` : "\n全部通过");
 process.exit(failed ? 1 : 0);

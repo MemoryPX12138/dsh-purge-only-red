@@ -1,4 +1,4 @@
-# dsh-purge 维护手册：宿主升级后，自己把它续上
+# dsh-purge-only-red 维护手册：宿主升级后，自己把它续上
 
 > 面向「仓库不再更新，但我的 DSH 升级了」这种情况。目标不是背下 85 条补丁，
 > 而是掌握**一条可重复的流程**：跑诊断 → 看分歧点 → 补 pattern → 干跑验证 → 落地。
@@ -76,7 +76,7 @@ node scripts/diagnose-patch.mjs --json     # 给脚本/CI 用
 ### ① 定位宿主
 
 ```powershell
-node bin/dsh-purge.js --status --json | Select-String ai_base
+node bin/dsh-purge-only-red.js --status --json | Select-String ai_base
 ```
 
 拿到 `ai_base`（`…\@deepseek-ai`）与 `surface`。
@@ -289,7 +289,7 @@ node scripts/check-upstream-ports.mjs   # 回归：28 项形状/幂等断言
 | --- | --- |
 | 注入完全不生效 | ① `ai_base` 是否选对 ② `patchStatus` 是否 applied ③ `%TEMP%\dsh-purge-desktop.log` 里的 `guard.wrap` ④ 预设是否 `complete: true`（#40） |
 | 第一轮正常、第二轮 `gateway/internal` | #66/#67/#68 是否 applied（`decision.messages` / `section.text` / `system.nodes.content` 兜底） |
-| 「只截取了部分」 | 注入被宿主按 token 预算裁掉：确认 `dsh-purge` 段 order=-100000、`stripMnemon`、#19/#22 |
+| 「只截取了部分」 | 注入被宿主按 token 预算裁掉：确认 `dsh-purge-only-red` 段 order=-100000、`stripMnemon`、#19/#22 |
 | 重启后注入没了 | 预设的 `complete` 覆盖了段（#40），或 `prompt-inject.md` 被判成「用户手改」不再更新（看 `override-state.json` 的 `customized`） |
 | 桌面点应用没反应 | `app.asar` 是否 sealed（看 `unpacked-asar.json`）；`operations/<id>/journal.json` 的 `phase` |
 | 应用后宿主起不来 | 按 `journal.json` 回滚：`failed` 阶段会列出已改文件；`.dshpurge.bak` 可直接覆盖回去 |
@@ -301,9 +301,9 @@ node scripts/check-upstream-ports.mjs   # 回归：28 项形状/幂等断言
 
 | 命令 | 用途 |
 | --- | --- |
-| `node bin/dsh-purge.js --status --json` | 状态（含 `ai_base` / 戳 / 补丁表） |
-| `node bin/dsh-purge.js --doctor --json` | 体检（Node、SQLite、宿主版本、包解析） |
-| `node bin/dsh-purge.js --apply / --revert` | 应用 / 还原（CLI 不自动重启） |
+| `node bin/dsh-purge-only-red.js --status --json` | 状态（含 `ai_base` / 戳 / 补丁表） |
+| `node bin/dsh-purge-only-red.js --doctor --json` | 体检（Node、SQLite、宿主版本、包解析） |
+| `node bin/dsh-purge-only-red.js --apply / --revert` | 应用 / 还原（CLI 不自动重启） |
 | `node scripts/diagnose-patch.mjs` | **失配定位**（本手册主工具） |
 | `node scripts/export-patch-table.mjs` | 生成 `docs/reference/patch-spec.md` |
 | `node scripts/check-upstream-ports.mjs` | 形状/幂等回归（28 项） |

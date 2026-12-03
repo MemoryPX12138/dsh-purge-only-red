@@ -1,4 +1,4 @@
-# 下次装了 DSH 之后，怎么把 dsh-purge 装上
+# 下次装了 DSH 之后，怎么把 dsh-purge-only-red 装上
 
 > 适用：全新机器 / 重装 DSH Desktop / 换了系统。
 > 前提：DSH **0.2.2-rc.1**（换版本先看本文最后一节）。
@@ -26,7 +26,7 @@ profile 名叫 `desktop` 就一律拒绝，`add` / `list` / 任何子命令都�
 # 1. 启动一次 DSH，让它创建 ~/.dsh/profiles/desktop，然后完全退出（含托盘）
 
 # 2. 跑安装器（不用 clone 仓库）
-Invoke-WebRequest "https://raw.githubusercontent.com/derLogik/dsh-purge/master/scripts/install.mjs" -OutFile "$env:TEMP\install-purge.mjs"
+Invoke-WebRequest "https://raw.githubusercontent.com/MemoryPX12138/dsh-purge-only-red/master/scripts/install.mjs" -OutFile "$env:TEMP\install-purge.mjs"
 node "$env:TEMP\install-purge.mjs"
 
 # 3. 重新启动 DSH
@@ -37,7 +37,7 @@ node "$env:TEMP\install-purge.mjs"
 1. 校验 profile 存在、读宿主 `dsh --version` 和 `pnpm --version`
 2. 备份 `package.json` / `pnpm-lock.yaml` / `cordis.patch.yml`
 3. 在 profile 目录跑 `pnpm add <source>`
-4. 补 `dsh.profile.bundles` 的 `dsh-purge` 项、把 `dependencies` 的 spec 指向本次 source
+4. 补 `dsh.profile.bundles` 的 `dsh-purge-only-red` 项、把 `dependencies` 的 spec 指向本次 source
 5. 补 `cordis.patch.yml` 的 `insert` 条目（已有则跳过，幂等）
 
 常用参数：
@@ -58,25 +58,25 @@ $b = "$env:USERPROFILE\.dsh\profiles\desktop"
 Copy-Item "$b\package.json" "$b\package.json.bak" -Force
 
 Push-Location $b
-pnpm add "https://github.com/derLogik/dsh-purge/archive/refs/heads/master.tar.gz"
+pnpm add "https://github.com/MemoryPX12138/dsh-purge-only-red/archive/refs/heads/master.tar.gz"
 Pop-Location
 ```
 
 ### B. 拿一个不被守卫的 profile 编译，再搬产物
 
 ```powershell
-dsh plugin --profile purgebuild add "https://github.com/derLogik/dsh-purge/archive/refs/heads/master.tar.gz"
-robocopy "$env:USERPROFILE\.dsh\profiles\purgebuild\node_modules\dsh-purge" `
-         "$env:USERPROFILE\.dsh\profiles\desktop\node_modules\dsh-purge" /MIR
+dsh plugin --profile purgebuild add "https://github.com/MemoryPX12138/dsh-purge-only-red/archive/refs/heads/master.tar.gz"
+robocopy "$env:USERPROFILE\.dsh\profiles\purgebuild\node_modules\dsh-purge-only-red" `
+         "$env:USERPROFILE\.dsh\profiles\desktop\node_modules\dsh-purge-only-red" /MIR
 Remove-Item "$env:USERPROFILE\.dsh\profiles\purgebuild" -Recurse -Force
 ```
 
 ### C. 纯解压（没有 pnpm 时）
 
 ```powershell
-Invoke-WebRequest "https://github.com/derLogik/dsh-purge/archive/refs/heads/master.tar.gz" -OutFile "$env:TEMP\p.tgz"
+Invoke-WebRequest "https://github.com/MemoryPX12138/dsh-purge-only-red/archive/refs/heads/master.tar.gz" -OutFile "$env:TEMP\p.tgz"
 tar --force-local -xzf "$env:TEMP\p.tgz" -C "$env:TEMP"
-robocopy "$env:TEMP\dsh-purge-master" "$env:USERPROFILE\.dsh\profiles\desktop\node_modules\dsh-purge" /MIR
+robocopy "$env:TEMP\dsh-purge-master" "$env:USERPROFILE\.dsh\profiles\desktop\node_modules\dsh-purge-only-red" /MIR
 ```
 
 `--force-local` 不能省：Windows 上 GNU tar 会把 `C:\` 的盘符冒号当成远程主机名，报 `Cannot connect to C: resolve failed`。
@@ -88,7 +88,7 @@ robocopy "$env:TEMP\dsh-purge-master" "$env:USERPROFILE\.dsh\profiles\desktop\no
 **1. `package.json` → `dependencies`**
 
 ```jsonc
-"dsh-purge": "https://github.com/derLogik/dsh-purge/archive/refs/heads/master.tar.gz"
+"dsh-purge-only-red": "https://github.com/MemoryPX12138/dsh-purge-only-red/archive/refs/tags/v1.2.4-only-red.tar.gz"
 ```
 
 **2. `package.json` → `dsh.profile.bundles`**
@@ -127,7 +127,7 @@ robocopy "$env:TEMP\dsh-purge-master" "$env:USERPROFILE\.dsh\profiles\desktop\no
 $b = "$env:USERPROFILE\.dsh\profiles\desktop"
 
 # 版本，期望 1.2.4
-(Get-Content "$b\node_modules\dsh-purge\package.json" -Raw | ConvertFrom-Json).version
+(Get-Content "$b\node_modules\dsh-purge-only-red\package.json" -Raw | ConvertFrom-Json).version
 
 # bundles 里有
 (Get-Content "$b\package.json" -Raw | ConvertFrom-Json).dsh.profile.bundles -contains 'dsh-purge'

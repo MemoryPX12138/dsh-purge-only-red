@@ -124,7 +124,7 @@ try {
   const cliRoot = path.join(temp, "cli");
   fs.mkdirSync(path.join(cliRoot, "bin"), { recursive: true });
   fs.mkdirSync(path.join(cliRoot, "lib"));
-  fs.copyFileSync(path.join(root, "bin/dsh-purge.js"), path.join(cliRoot, "bin/dsh-purge.js"));
+  fs.copyFileSync(path.join(root, "bin/dsh-purge-only-red.js"), path.join(cliRoot, "bin/dsh-purge-only-red.js"));
   fs.copyFileSync(path.join(root, "lib/doctor.js"), path.join(cliRoot, "lib/doctor.js"));
   fs.copyFileSync(path.join(root, "lib/runtime-check.js"), path.join(cliRoot, "lib/runtime-check.js"));
   write(path.join(cliRoot, "package.json"), '{"type":"module"}');
@@ -138,7 +138,7 @@ export async function gatherState(options) {
   return options.base && options.base !== state.ai_base ? { ...state, ai_base: null, patches_active: false, patches_applied: 0 } : state;
 }`);
   write(path.join(cliRoot, "lib/rules.js"), "export function resolveInjectText() { throw new Error('Mutation must not be reached'); }\n");
-  const run = (...args) => childProcess.spawnSync(process.execPath, [path.join(cliRoot, "bin/dsh-purge.js"), ...args], { encoding: "utf8", windowsHide: true, timeout: 10000, env: { ...process.env } });
+  const run = (...args) => childProcess.spawnSync(process.execPath, [path.join(cliRoot, "bin/dsh-purge-only-red.js"), ...args], { encoding: "utf8", windowsHide: true, timeout: 10000, env: { ...process.env } });
   const bad = run("--doctor", "--save-baseline", "--base", "missing", "--json");
   assert.equal(bad.status, 1);
   assert.equal(JSON.parse(bad.stdout).ok, false);
@@ -154,8 +154,8 @@ export async function gatherState(options) {
   pass("doctor CLI returns real exit codes and saves only a healthy baseline");
 
   write(stateFile, JSON.stringify(healthy));
-  const pluginLink = path.join(home, "plugins/dsh-purge");
-  const moduleLink = path.join(home, "profiles/web/node_modules/dsh-purge");
+  const pluginLink = path.join(home, "plugins/dsh-purge-only-red");
+  const moduleLink = path.join(home, "profiles/web/node_modules/dsh-purge-only-red");
   for (const link of [pluginLink, moduleLink]) {
     fs.mkdirSync(path.dirname(link), { recursive: true });
     fs.symlinkSync(repo, link, process.platform === "win32" ? "junction" : "dir");

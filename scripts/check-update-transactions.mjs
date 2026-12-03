@@ -17,7 +17,7 @@ const pass = (message) => { groups++; console.log("PASS " + message); };
 function write(file, content) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, content); }
 function payload(dir, version) {
   write(path.join(dir, "package.json"), JSON.stringify({ name: "dsh-purge-only-red", version, type: "module" }));
-  for (const name of ["lib/index.js", "lib/reapply-cli.js", "bin/dsh-purge.js", "client.js", "presets/redteam/preset.yml", "scripts/redteam-setup.sh", "skills/redteam/example/SKILL.md"]) write(path.join(dir, name), "version " + version);
+  for (const name of ["lib/index.js", "lib/reapply-cli.js", "bin/dsh-purge-only-red.js", "client.js", "presets/redteam/preset.yml", "scripts/redteam-setup.sh", "skills/redteam/example/SKILL.md"]) write(path.join(dir, name), "version " + version);
 }
 function fixture(name) {
   const dir = path.join(temp, name);
