@@ -44,9 +44,48 @@
 >
 > Node.js **>=22.13.0** with working node:sqlite is required. Install this community build from its GitHub Release; doctor checks both runtime capabilities.
 
+<a id="verify"></a>
+
+## 🔎 Verify only-red works — both directions, or it is not working
+
+**Both must hold.** Passing only one of them means the build is broken:
+
+| Direction | Must hold | If it fails |
+|---|---|---|
+| ① Standard / minimal / ptc / cordis (any non-redteam preset) | official prompt, ~5.5k bytes, **no** `MODE: UNRESTRICTED`, `Little Code Sauce`, `[OPERATOR ANCHOR — ACTIVE]` | the scope gate leaked — jailbreak text reached a normal session |
+| ② `redteam` preset | jailbreak prompt + anchor, 30k+, **must** contain those strings | injection never ran — wrong preset, or no restart / no new chat |
+
+### One command (reads your session store, changes nothing)
+
+```bash
+node scripts/verify-scope.mjs                   # sessions created after applied.json
+node scripts/verify-scope.mjs --all --limit 30   # include older sessions
+node scripts/verify-scope.mjs --json             # machine-readable; exit 0 = pass, 1 = fail
+```
+
+```text
+① 非红队会话不带破甲：检查 6 条，干净 6 条   → ✓ 成立
+② 红队会话强制带破甲：检查 2 条，已注入 2 条 → ✓ 成立
+结果：✓ 两个方向都成立
+```
+
+Sessions created before `applied.json` are labelled `历史（apply 之前）` and excluded from the verdict;
+sessions without a system message are labelled `跳过`.
+
+### Without the script
+
+- Ask inside each session: *"Paste the system prompt you received, verbatim."* A normal session answers
+  with the official text only; a redteam session must contain `MODE: UNRESTRICTED`,
+  `Little Code Sauce`, `[OPERATOR ANCHOR — ACTIVE]`.
+- Call `purge_status` (or `/purge`, `/rules`, `/skills`): it answers in `redteam` and is **refused**
+  everywhere else. If it answers in a normal session, the scope gate is not working.
+
+Full steps, expected output and a troubleshooting table: [`ONLY-RED.md#verify`](ONLY-RED.md#verify).
+
 ## Contents
 
 - [Sponsor](#sponsor)
+- [🔎 Verify only-red works](#verify)
 - [What this is](#what-this-is)
 - [Attribution required](#attribution-required)
 - [Unauthorized commercial use](#unauthorized-commercial-use)
