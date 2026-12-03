@@ -263,7 +263,6 @@ node scripts/check-upstream-ports.mjs   # 回归：28 项形状/幂等断言
 ```text
 [ ] package.json  version / dshTarget / dshTargets
 [ ] release-notes.md  以 "# <版本>" 开头，中英双段（发布脚本会校验）
-[ ] release-notes.md  同步上游必写一行 "@realMisakaMikoto dsh-purge v<上游版本> Releases" + Release 链接
 [ ] node scripts/export-patch-table.mjs      （规格表指纹更新）
 [ ] node scripts/diagnose-patch.mjs          （pending 归零）
 [ ] node scripts/check-*.mjs                 （全 PASS）

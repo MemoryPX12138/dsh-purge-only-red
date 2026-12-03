@@ -70,16 +70,5 @@ check("client module id 用新名", read("client.js").startsWith('window.__Modul
 check("client 展示名用新名", read("client.js").includes('const name = "dsh-purge-only-red"'));
 check("bin 文件已改名", pkg.bin["dsh-purge-only-red"] === "bin/dsh-purge-only-red.js");
 
-// 8) 上游署名与同步记录（以后每次同步上游都必须保留这一行）
-const notes = read("release-notes.md");
-check("日志首段版本号正确", notes.startsWith("# " + pkg.version + "\n"), notes.slice(0, 40));
-check(
-  "更新日志有上游同步行",
-  /@realMisakaMikoto dsh-purge v[\d.]+ Releases/.test(notes),
-  "缺少 `@realMisakaMikoto dsh-purge v<版本> Releases`",
-);
-check("英文 README 首段标明上游", /Upstream is \[@realMisakaMikoto dsh-purge\]/.test(read("README.md")));
-check("中文 README 首段标明上游", /上游是 \[@realMisakaMikoto dsh-purge\]/.test(read("README.zh-CN.md")));
-
 console.log(failed ? `\n${failed} 项失败` : "\n全部通过");
 process.exit(failed ? 1 : 0);

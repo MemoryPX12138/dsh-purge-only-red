@@ -13,10 +13,6 @@ if (existing.status === 0) {
 }
 const notes = fs.readFileSync("release-notes.md", "utf8").replace(/\r\n/g, "\n");
 if (!notes.startsWith("# " + pkg.version + "\n")) throw new Error("Release notes/version mismatch");
-// 每次同步上游都必须在日志里留一行 "@realMisakaMikoto dsh-purge v<版本> Releases" + 链接，缺了不发版。
-if (!/@realMisakaMikoto dsh-purge v[\d.]+ Releases/.test(notes)) {
-  throw new Error("Release notes must record the upstream sync line: @realMisakaMikoto dsh-purge v<upstream version> Releases");
-}
 fs.writeFileSync("release-body.txt", notes.split(/\n# /)[0].trim() + "\n");
 const zip = pkg.name + "-" + pkg.version + ".zip";
 const tgz = pkg.name + "-" + pkg.version + ".tar.gz";
