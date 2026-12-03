@@ -1,4 +1,4 @@
-window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
+window.__ModuleLoader__.load({ id: "dsh-purge-only-red", factory: (require) => {
 
 		var module = { exports: {} };
 		var exports = module.exports;
@@ -37,8 +37,27 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 			}
 			return t(key);
 		}
+		function apiBase() {
+			try {
+				var base = new URL(document.baseURI || window.location.href, window.location.href);
+				if (base.pathname.charAt(base.pathname.length - 1) !== "/") {
+					var last = base.pathname.slice(base.pathname.lastIndexOf("/") + 1);
+					/* index.html 这类文件去掉文件名；/app/Harness/dsh 这类目录补尾斜杠。 */
+					base.pathname = /\.[a-z0-9]+$/i.test(last)
+						? base.pathname.replace(/[^/]*$/, "")
+						: base.pathname + "/";
+				}
+				base.search = "";
+				base.hash = "";
+				return base.toString();
+			} catch { return window.location.origin; }
+		}
 		function apiUrl(p) {
-			try { return new URL(p, window.location.origin).toString(); } catch { return p; }
+			try {
+				var s = String(p == null ? "" : p);
+				if (/^[a-z][a-z0-9+.-]*:/i.test(s) || s.indexOf("//") === 0) return s;
+				return new URL(s.replace(/^\/+/, ""), apiBase()).toString();
+			} catch { return p; }
 		}
 		function apiTimeoutMs(p, init) {
 			const path = String(p || "");
@@ -1636,7 +1655,7 @@ max-width:none!important;
 					setAskRestart(false);
 					setNotice({ kind: "idle", text: "" });
 					const applyContent = action === "apply" ? readPromptBox() : "";
-					fetch("/dsh-purge/" + action, {
+					fetch(apiUrl("/dsh-purge/" + action), {
 						method: "POST",
 						headers: { "content-type": "application/json" },
 						body: JSON.stringify(action === "apply" ? { content: applyContent } : {}),
@@ -1725,7 +1744,7 @@ max-width:none!important;
 					setAskRestart(false);
 					setNotice({ kind: "idle", text: "" });
 					const content = readPromptBox();
-					fetch("/dsh-purge/override", {
+					fetch(apiUrl("/dsh-purge/override"), {
 						method: "POST",
 						headers: { "content-type": "application/json" },
 						body: JSON.stringify({ content: content }),
@@ -2001,6 +2020,7 @@ max-width:none!important;
 				h("p", { className: "dshp-hint", style: { margin: "8px 0 0", color: "var(--dshp-mute)", fontSize: 12 } }, t("apply.hint")),
 				s && !s.ai_base && !sealedReady ? h("p", { className: "dshp-hint", style: { margin: "8px 0 0", color: "var(--dshp-danger, #c44)", fontSize: 12 } }, hostText(t, "warn.noRoot", hostSurface)) : null,
 				s && s.ai_base && s.override_status === "missing" ? h("p", { className: "dshp-hint", style: { margin: "8px 0 0", color: "var(--dshp-mute)", fontSize: 12 } }, t("warn.noInject")) : null,
+				s && s.prompt_scope === "redteam" ? h("p", { className: "dshp-hint", style: { margin: "8px 0 0", color: "var(--dshp-mute)", fontSize: 12 } }, "提示词作用域 / prompt scope：仅红队模式（普通会话零改动；" + (s.prompt_gated || 0) + " 条作用域外补丁不落盘）") : null,
 				askRestart ? h(RestartAsk, {
 					t: t,
 					theme: detectHostTheme(),
@@ -2008,7 +2028,7 @@ max-width:none!important;
 						suppressRestartAsk.current = true;
 						setAskRestart(false);
 						// 落盘：重开设置页 / 刷新后不再重复弹（#8）。
-						fetch("/dsh-purge/restart-dismiss", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })
+						fetch(apiUrl("/dsh-purge/restart-dismiss"), { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })
 							.catch(() => {});
 					},
 					onRestart: () => {
@@ -2691,7 +2711,7 @@ max-width:none!important;
 			// 必须先看到旧进程掉线，再等新进程就绪；否则同进程立刻 200 会被当成「重启成功」又弹重启。
 			let sawDown = false;
 			const ping = () => {
-				fetch("/dsh-purge/status", { cache: "no-store", credentials: "same-origin" })
+				fetch(apiUrl("/dsh-purge/status"), { cache: "no-store", credentials: "same-origin" })
 					.then((r) => (r.ok ? r.json() : Promise.reject()))
 					.then((d) => {
 						if (!sawDown) {
@@ -2731,7 +2751,7 @@ max-width:none!important;
 					setBusy(false);
 					return;
 				}
-				fetch("/dsh-purge/status", { headers: { accept: "application/json" } })
+				fetch(apiUrl("/dsh-purge/status"), { headers: { accept: "application/json" } })
 					.then((r) => r.json())
 					.then((d) => {
 						const op = (d && d.operation) || null;
@@ -2769,7 +2789,7 @@ max-width:none!important;
 				if (sawDrop) return;
 				stop("");
 			}, 25000);
-			fetch("/dsh-purge/restart", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })
+			fetch(apiUrl("/dsh-purge/restart"), { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })
 				.then((r) => r.json())
 				.then((d) => {
 					if (!d.ok) throw new Error(d.error || "restart failed");
@@ -4068,24 +4088,24 @@ body[data-ds-dark-theme] .dshp-rewind-item span{color:var(--dsw-alias-label-tert
       try { return String(window.location.hash || '') === '#redteam-full' } catch { return false }
     }
 
-    const api = (req) => fetch('/redteam/api', {
+    /* 子路径部署下 /redteam/api 会打到网关根，拿回 SPA HTML；跟着页面基址走。 */
+    const rtApiUrl = () => {
+      try {
+        var base = new URL(document.baseURI || window.location.href, window.location.href)
+        if (base.pathname.charAt(base.pathname.length - 1) !== '/') {
+          var last = base.pathname.slice(base.pathname.lastIndexOf('/') + 1)
+          base.pathname = /\.[a-z0-9]+$/i.test(last) ? base.pathname.replace(/[^/]*$/, '') : base.pathname + '/'
+        }
+        base.search = ''
+        base.hash = ''
+        return new URL('redteam/api', base.toString()).toString()
+      } catch { return '/redteam/api' }
+    }
+    const api = (req) => fetch(rtApiUrl(), {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(req),
-    }).then(async (res) => {
-      const text = await res.text().catch(() => '')
-      let data = null
-      try { data = text ? JSON.parse(text) : null } catch {
-        return { ok: false, error: res.status + ' non-json: ' + String(text).slice(0, 120) }
-      }
-      if (!res.ok) {
-        return Object.assign({}, data || {}, {
-          ok: false,
-          error: (data && (data.error || data.message)) || (res.status + ' ' + res.statusText),
-        })
-      }
-      return data
-    })
+    }).then((res) => res.json())
 
     let ui = { open: true, tab: 'assets' }
     const subs = new Set()
@@ -5605,8 +5625,7 @@ body[data-ds-dark-theme] .dshp-rewind-item span{color:var(--dsw-alias-label-tert
           a.href = url
           a.download = 'report-' + String(label || 'score').replace(/[^\w.\-]/g, '_') + '.md'
           a.click()
-          /* 立刻 revoke 会在部分浏览器里让 click 启动的下载断流,延后一拍 */
-          setTimeout(() => { try { URL.revokeObjectURL(url) } catch { /* ignore */ } }, 1000)
+          URL.revokeObjectURL(url)
           setMsg({ ok: '已下载：' + label })
         } catch (e) { setMsg({ err: '下载失败：' + ((e && e.message) || e) }) }
       }
@@ -7201,17 +7220,6 @@ body[data-ds-dark-theme] .dshp-rewind-item span{color:var(--dsw-alias-label-tert
       const [open, setOpen] = React.useState(false)
       const [msg, setMsg] = React.useState(null)
       const [countdown, setCountdown] = React.useState(0)
-      const countdownRef = React.useRef(null)
-      const clearCountdown = React.useCallback(() => {
-        if (countdownRef.current) { try { clearInterval(countdownRef.current) } catch { /* ignore */ } }
-        countdownRef.current = null
-      }, [])
-      React.useEffect(() => () => clearCountdown(), [clearCountdown])
-      const closeModal = React.useCallback(() => {
-        clearCountdown()
-        setCountdown(0)
-        setOpen(false)
-      }, [clearCountdown])
 
       const check = (silent) => {
         if (!silent) setBusy(true)
@@ -7242,10 +7250,9 @@ body[data-ds-dark-theme] .dshp-rewind-item span{color:var(--dsw-alias-label-tert
           setMsg({ ok: '已安装 ' + (r.installed || '') + '，正在重启当前宿主…' })
           /* 重启会断开这个页面：倒计时提示用户稍后刷新 */
           setCountdown(6)
-          clearCountdown()
-          countdownRef.current = setInterval(() => {
+          const t = setInterval(() => {
             setCountdown((n) => {
-              if (n <= 1) { clearCountdown(); window.location.reload(); return 0 }
+              if (n <= 1) { clearInterval(t); window.location.reload(); return 0 }
               return n - 1
             })
           }, 1000)
@@ -7277,7 +7284,7 @@ body[data-ds-dark-theme] .dshp-rewind-item span{color:var(--dsw-alias-label-tert
               title: '重新检查 npm 上的最新版本',
             }, busy ? '检查中…' : '检查更新'),
         open
-          ? h('div', { className: 'rt-modal', 'aria-hidden': 'true', onClick: closeModal },
+          ? h('div', { className: 'rt-modal', 'aria-hidden': 'true', onClick: () => setOpen(false) },
               h('div', { className: 'rt-modal-box', onClick: (e) => e.stopPropagation() },
                 h('h4', { style: { marginTop: 0 } }, '更新 RedTeam 模式'),
                 h('div', { className: 'rt-kv' }, h('b', null, '当前版本'), h('span', null, current || '未知')),
@@ -7303,7 +7310,7 @@ body[data-ds-dark-theme] .dshp-rewind-item span{color:var(--dsw-alias-label-tert
                   ? h('div', { className: 'rt-foot' }, '宿主正在重启，' + countdown + ' 秒后自动刷新页面…')
                   : null,
                 h('div', { style: { display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 10 } },
-                  h('button', { className: 'rt-btn', onClick: closeModal }, '关闭'),
+                  h('button', { className: 'rt-btn', onClick: () => setOpen(false) }, '关闭'),
                   h('button', {
                     className: 'rt-btn rt-btn-primary',
                     disabled: busy || blockers.length > 0 || mode === 'dev',
@@ -7753,7 +7760,7 @@ body[data-ds-dark-theme] .dshp-rewind-item span{color:var(--dsw-alias-label-tert
 			setDrillAuthLocal(ok);
 			if (!ok) return;
 			drillGrantPosting += 1;
-			fetch("/dsh-purge/drill-grant", {
+			fetch(apiUrl("/dsh-purge/drill-grant"), {
 				method: "POST",
 				headers: { "content-type": "application/json" },
 				body: "{}",
@@ -7768,7 +7775,7 @@ body[data-ds-dark-theme] .dshp-rewind-item span{color:var(--dsw-alias-label-tert
 			const gen = drillGrantGen;
 			/* 复位上一次调度的重试 timer,避免多次 writeDrillAuth 叠加链条 */
 			if (drillSyncRetryTimer) { try { clearTimeout(drillSyncRetryTimer); } catch { /* ignore */ } drillSyncRetryTimer = null; }
-			fetch("/dsh-purge/drill-grant", { method: "GET" })
+			fetch(apiUrl("/dsh-purge/drill-grant"), { method: "GET" })
 				.then((r) => r.json())
 				.then((r) => {
 					if (gen !== drillGrantGen) return;
@@ -8166,7 +8173,7 @@ body[data-ds-dark-theme] .dshp-rewind-item span{color:var(--dsw-alias-label-tert
 		}
 
 		function fetchEnvAdaptStatus() {
-			return fetch("/redteam/api", {
+			return fetch(apiUrl("/redteam/api"), {
 				method: "POST",
 				headers: { "content-type": "application/json" },
 				body: JSON.stringify({ op: "platformEnvAdaptStatus" }),
@@ -8340,7 +8347,7 @@ body[data-ds-dark-theme] .dshp-rewind-item span{color:var(--dsw-alias-label-tert
 									disabled: busy,
 									onClick: () => {
 										setBusy(true);
-										fetch("/redteam/api", {
+										fetch(apiUrl("/redteam/api"), {
 											method: "POST",
 											headers: { "content-type": "application/json" },
 											body: JSON.stringify({ op: "platformEnvAdaptSkip", skip: true }),

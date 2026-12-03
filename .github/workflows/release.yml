@@ -39,7 +39,7 @@ jobs:
 
   release:
     needs: checks
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'realMisakaMikoto/dsh-purge'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'MemoryPX12138/dsh-purge-only-red'
     runs-on: ubuntu-latest
     permissions:
       contents: write

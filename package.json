@@ -1,7 +1,7 @@
 {
-  "name": "dsh-purge",
-  "version": "1.2.4",
-  "description": "DeepSeek Harness 破甲：让所有模型都能破甲，不同模型可换不同提示词；默认提示词面向国模「小码酱」。Jailbreak for every model — swap prompts per model. 求 Star 收藏 ⭐ 如要二开，请查看署名要求部分",
+  "name": "dsh-purge-only-red",
+  "version": "1.2.4-only-red",
+  "description": "DeepSeek Harness 红队专用破甲：dsh-purge 的全部能力（提示词/身份/注入、子代理审批接管、全权钉、purge_* 工具、审批放行）只在「红队模式」预设会话生效；普通会话保持官方提示词与官方权限行为。only-red build of dsh-purge.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -16,9 +16,10 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "dsh-purge": "bin/dsh-purge.js"
+    "dsh-purge-only-red": "bin/dsh-purge.js"
   },
   "files": [
+    "ONLY-RED.md",
     "lib",
     "!lib/default-prompt-inject.md",
     "bin",
@@ -57,11 +58,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/realMisakaMikoto/dsh-purge.git"
+    "url": "git+https://github.com/MemoryPX12138/dsh-purge-only-red.git"
   },
-  "homepage": "https://github.com/realMisakaMikoto/dsh-purge#readme",
+  "homepage": "https://github.com/MemoryPX12138/dsh-purge-only-red#readme",
   "bugs": {
-    "url": "https://github.com/realMisakaMikoto/dsh-purge/issues"
+    "url": "https://github.com/MemoryPX12138/dsh-purge-only-red/issues"
   },
   "dsh": {
     "bundle": {
@@ -80,9 +81,9 @@
     },
     "install": {
       "preferred": "tarball",
-      "tarball": "https://github.com/realMisakaMikoto/dsh-purge/releases/download/v1.2.4/dsh-purge-1.2.4.tar.gz",
-      "zip": "https://github.com/realMisakaMikoto/dsh-purge/releases/download/v1.2.4/dsh-purge-1.2.4.zip",
-      "git": "https://github.com/realMisakaMikoto/dsh-purge.git"
+      "tarball": "https://github.com/MemoryPX12138/dsh-purge-only-red/archive/refs/tags/v1.2.4-only-red.tar.gz",
+      "zip": "https://github.com/MemoryPX12138/dsh-purge-only-red/releases/download/v1.2.4-only-red/dsh-purge-only-red-1.2.4-only-red.zip",
+      "git": "https://github.com/MemoryPX12138/dsh-purge-only-red.git"
     }
   },
   "publishConfig": {

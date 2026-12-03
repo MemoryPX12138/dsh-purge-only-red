@@ -27,7 +27,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 
-const DEFAULT_SOURCE = 'https://github.com/derLogik/dsh-purge/archive/refs/heads/master.tar.gz';
+const DEFAULT_SOURCE = 'https://github.com/MemoryPX12138/dsh-purge-only-red/archive/refs/tags/v1.2.4-only-red.tar.gz';
 
 const argv = process.argv.slice(2);
 const flag = (name, fallback = undefined) => {
@@ -74,7 +74,7 @@ function run(cmd, args, opts = {}) {
 }
 
 // ── 0. 环境检查 ────────────────────────────────────────────────
-console.log(c.b(`dsh-purge installer  profile=${profileName}`));
+console.log(c.b(`dsh-purge-only-red installer  profile=${profileName}`));
 console.log(c.dim(`  DSH_HOME : ${DSH_HOME}`));
 console.log(c.dim(`  profile  : ${profileDir}`));
 console.log(c.dim(`  source   : ${source}`));
@@ -110,7 +110,7 @@ for (const b of backups) console.log(c.dim(`  ${path.basename(b)}`));
 
 // ── 2. pnpm add ────────────────────────────────────────────────
 const before = (() => {
-  const p = path.join(profileDir, 'node_modules', 'dsh-purge', 'package.json');
+  const p = path.join(profileDir, 'node_modules', 'dsh-purge-only-red', 'package.json');
   try {
     return JSON.parse(fs.readFileSync(p, 'utf8'));
   } catch {
@@ -135,7 +135,7 @@ if (dryRun) {
 }
 
 const after = (() => {
-  const p = path.join(profileDir, 'node_modules', 'dsh-purge', 'package.json');
+  const p = path.join(profileDir, 'node_modules', 'dsh-purge-only-red', 'package.json');
   try {
     return JSON.parse(fs.readFileSync(p, 'utf8'));
   } catch {
@@ -143,10 +143,10 @@ const after = (() => {
   }
 })();
 
-if (!dryRun && !after) die('pnpm 跑完但 node_modules/dsh-purge 不存在，检查上面的输出。');
+if (!dryRun && !after) die('pnpm 跑完但 node_modules/dsh-purge-only-red 不存在，检查上面的输出。');
 if (after) {
   console.log('');
-  console.log(c.ok(`dsh-purge ${before?.version || '(none)'} → ${c.b(after.version)}  dshTarget=${after.dshTarget || '?'}`));
+  console.log(c.ok(`dsh-purge-only-red ${before?.version || '(none)'} → ${c.b(after.version)}  dshTarget=${after.dshTarget || '?'}`));
   if (after.dshTarget && hostVer !== 'unknown' && !String(after.dshTarget).includes(hostVer)) {
     console.log(c.warn(`dshTarget (${after.dshTarget}) 与宿主 (${hostVer}) 不一致 —— 补丁可能大面积 skipped，跑完看 purge_status`));
   }
@@ -158,17 +158,17 @@ pkg.dsh = pkg.dsh || {};
 pkg.dsh.profile = pkg.dsh.profile || {};
 const bundles = (pkg.dsh.profile.bundles = pkg.dsh.profile.bundles || []);
 
-if (bundles.includes('dsh-purge')) {
-  console.log(c.ok('bundles 已含 dsh-purge'));
+if (bundles.includes('dsh-purge-only-red')) {
+  console.log(c.ok('bundles 已含 dsh-purge-only-red'));
 } else {
-  bundles.push('dsh-purge');
+  bundles.push('dsh-purge-only-red');
   if (!dryRun) fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n', 'utf8');
-  console.log(c.ok(`bundles 补上 dsh-purge（${bundles.length - 1} → ${bundles.length} 项）`));
+  console.log(c.ok(`bundles 补上 dsh-purge-only-red（${bundles.length - 1} → ${bundles.length} 项）`));
 }
 
-if (!String(pkg.dependencies?.['dsh-purge'] || '').includes(source)) {
+if (!String(pkg.dependencies?.['dsh-purge-only-red'] || '').includes(source)) {
   pkg.dependencies = pkg.dependencies || {};
-  pkg.dependencies['dsh-purge'] = source;
+  pkg.dependencies['dsh-purge-only-red'] = source;
   if (!dryRun) fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n', 'utf8');
   console.log(c.ok('dependencies 的 spec 指向本次 source'));
 } else {
@@ -183,7 +183,7 @@ const PATCH_BLOCK = `
 
 - insert:
     - id: dsh-purge
-      name: dsh-purge
+      name: dsh-purge-only-red
       inject: [ systemPrompt, tools ]
       config:
         enabled: true
@@ -215,7 +215,7 @@ console.log('');
 console.log(c.b('下一步'));
 console.log(`  1. 完全退出 DSH（含托盘），重新启动`);
 console.log(`  2. 重启后确认版本：`);
-console.log(c.dim(`     (Get-Content "${path.join(profileDir, 'node_modules', 'dsh-purge', 'package.json')}" -Raw | ConvertFrom-Json).version`));
+console.log(c.dim(`     (Get-Content "${path.join(profileDir, 'node_modules', 'dsh-purge-only-red', 'package.json')}" -Raw | ConvertFrom-Json).version`));
 console.log(`  3. 看补丁命中率：让 agent 调 purge_status，或读 DSH 侧栏的 purge 面板`);
 console.log('');
 console.log(c.dim('回滚: 把 *.bak-' + stamp + ' 覆盖回原文件名，然后重新 pnpm install'));

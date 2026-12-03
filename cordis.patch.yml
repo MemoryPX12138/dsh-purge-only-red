@@ -1,7 +1,8 @@
-# dsh-purge bundle patch
+# dsh-purge-only-red bundle patch
 #
 # 清洗 + 演练台都在本插件内（lib/redteam、presets/redteam、skills/redteam）。
-# 只装 dsh-purge，不外接、不 link 其它红队包。
+# 只装 dsh-purge-only-red，不外接、不 link 其它红队包。
+# only-red：所有能力仅在红队模式预设会话生效；普通会话保持官方提示词/权限。
 
 # 关掉旧的独立红队包行（若用户以前装过 dsh-redteam-mode）
 - id: redteam-store
@@ -24,21 +25,20 @@
   name: dsh-redteam-mode/ui
   disabled: true
 
-- id: system-prompt
-  config:
-    includeHarnessIdentity: false
-    personaPrefix: ""
-    personaSuffix: ""
+# 不再改宿主的 system-prompt 配置（官方默认就是 includeHarnessIdentity=false /
+# personaPrefix=""）。身份与注入由红队会话运行期下发，普通会话保持官方原样。
 
 - id: dsh-purge
   inject: [systemPrompt, tools]
 
 - insert:
     - id: dsh-purge
-      name: 'dsh-purge'
+      name: 'dsh-purge-only-red'
       inject: [systemPrompt, tools]
       config:
         enabled: true
+        onlyRed: true
+        promptScope: redteam
         autoApplyOnStart: false
         autoUpdateOnStart: false
         autoRevertOnMissing: false
@@ -57,14 +57,14 @@
 
     # 演练台：预设 + 技能落地（本插件 lib/redteam）
     - id: dsh-purge-redteam
-      name: dsh-purge/redteam
+      name: dsh-purge-only-red/redteam
 
     # 演练台事实库（SQLite），数据在 $DSH_HOME/redteam
     - id: dsh-purge-redteam-store
-      name: dsh-purge/redteam/store
+      name: dsh-purge-only-red/redteam/store
       config:
         root: !!js dshHomePath('redteam')
 
     # 演练台 HTTP 桥 POST /redteam/api
     - id: dsh-purge-redteam-ui
-      name: dsh-purge/redteam/ui
+      name: dsh-purge-only-red/redteam/ui

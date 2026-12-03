@@ -72,3 +72,8 @@ if (beginAt < 0 || endAt < 0 || endAt < beginAt) throw new Error("drill markers 
 client = client.slice(0, beginAt) + fragment + client.slice(endAt + END.length);
 writeFileSync(clientPath, client);
 console.log("embedded drill client into client.js (" + Buffer.byteLength(fragment) + " bytes fragment)");
+
+// 子路径部署的 HTTP 基址修复（幂等）：绝对 /dsh-purge、/redteam/api 会打到网关根。
+const { patchClientBasepath } = await import("./patch-client-basepath.mjs");
+const fixed = patchClientBasepath(root);
+console.log(fixed.length ? `client base path patched: ${fixed.join(", ")}` : "client base path already ok");

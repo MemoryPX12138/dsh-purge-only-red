@@ -1,3 +1,26 @@
+# 1.2.4-only-red
+
+## 中文
+
+- **only-red 构建**：dsh-purge 的全部能力只在「红队模式」预设会话生效，普通会话保持官方提示词与官方权限行为。
+  - 运行期闸门：注入 / persona / 锚点 / capability / postPrompt / 子代理审批接管 / 全权钉 / 自动续跑 / mnemon 裁剪
+    全部按会话判定；非红队会话 `system-prompt/assemble` 原样返回。
+  - 宿主补丁：提示词层 27 条 + 全局审批/沙箱默认 9 条（#6/#7/#8/#10/#13/#14/#15/#16/#35）不再落盘；
+    `#9 APPROVAL_AUTO_GRANT` 改为按会话放行（`__dshPurgeOnlyRedSession`）。
+  - 工具/命令：`purge_status` / `purge_apply` / `purge_revert`、`/purge` `/rules` `/skills` 在非红队会话返回拒绝提示。
+  - 包名 `dsh-purge-only-red`，版本 `1.2.4-only-red`，更新与 Release 指向 fork。
+- 兼容：状态目录仍为 `$DSH_HOME/dsh-purge`；`promptScope=all` 可退回上游行为。
+
+## English
+
+- **only-red build**: every dsh-purge capability is scoped to the `redteam` agent preset. Non-redteam
+  sessions keep the official prompt and permission behavior. Prompt injection, persona, anchor,
+  capability protocol, subagent approval takeover, full-access pin, auto-continue and mnemon stripping
+  are decided per session; `system-prompt/assemble` is returned unchanged outside redteam. The 27
+  prompt patches and 9 global approval/sandbox defaults are no longer written to host files; #9 grants
+  approvals only for redteam sessions. `purge_*` tools and `/purge` `/rules` `/skills` refuse outside
+  redteam. Package renamed to `dsh-purge-only-red`, version `1.2.4-only-red`.
+
 # 1.2.4
 
 ## 中文

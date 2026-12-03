@@ -121,8 +121,10 @@ async function main() {
       linkPaths.push(path.join(home, "plugins", "dsh-purge"));
       const profile = state.surface === "desktop" ? "desktop" : "web";
       const profileFile = path.join(home, "profiles", profile, "package.json");
-      let installed = path.join(path.dirname(profileFile), "node_modules", "dsh-purge");
-      try { installed = path.dirname(createRequire(profileFile).resolve("dsh-purge/package.json")); } catch { /* Report the missing installation. */ }
+      let installed = path.join(path.dirname(profileFile), "node_modules", "dsh-purge-only-red");
+      try { installed = path.dirname(createRequire(profileFile).resolve("dsh-purge-only-red/package.json")); } catch {
+        try { installed = path.dirname(createRequire(profileFile).resolve("dsh-purge/package.json")); } catch { /* Report the missing installation. */ }
+      }
       linkPaths.push(installed);
     }
     const baseline = saveBaseline ? null : doctor.readBaseline(home);

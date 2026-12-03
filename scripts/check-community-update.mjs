@@ -13,7 +13,7 @@ import { createHash } from "node:crypto";
 // All downloads and host actions are replaced by disposable fixtures.
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-community-update-"));
-const repo = "realMisakaMikoto/dsh-purge";
+const repo = "MemoryPX12138/dsh-purge-only-red";
 const homeBefore = process.env.DSH_HOME;
 const requestBefore = https.request;
 const requests = [];
@@ -105,7 +105,7 @@ try {
   pass("Git installation stages before mutation, verifies, retains origin, and includes scripts/skills");
   const archive = path.join(temp, "archive"), installed = path.join(temp, "installed"), profile = path.join(home, "profiles/web");
   copyPlugin(archive); copyPlugin(installed); fs.mkdirSync(profile, { recursive: true });
-  fs.writeFileSync(path.join(profile, "package.json"), JSON.stringify({ dependencies: { "dsh-purge": "old" } }));
+  fs.writeFileSync(path.join(profile, "package.json"), JSON.stringify({ dependencies: { "dsh-purge-only-red": "old" } }));
   // JSON is a valid YAML document; this parser adapter keeps the test dependency-free.
   // The production adapter is the host's YAML parser and receives the same document API.
   const yamlDir = path.join(profile, "node_modules/yaml");
@@ -114,27 +114,27 @@ try {
   const qualifier = "(@deepseek-ai/cordis@4.0.1)";
   const lockFile = path.join(profile, "pnpm-lock.yaml");
   fs.writeFileSync(lockFile, JSON.stringify({ lockfileVersion: "9.0",
-    importers: { ".": { dependencies: { "dsh-purge": { specifier: "old", version: "1.1.72" + qualifier } } } },
-    packages: { "dsh-purge@1.1.72": { resolution: { integrity: "old" }, engines: { node: ">=18" } } },
-    snapshots: { ["dsh-purge@1.1.72" + qualifier]: { dependencies: { "@deepseek-ai/cordis": "4.0.1" } } } }));
+    importers: { ".": { dependencies: { "dsh-purge-only-red": { specifier: "old", version: "1.1.72" + qualifier } } } },
+    packages: { "dsh-purge-only-red@1.1.72": { resolution: { integrity: "old" }, engines: { node: ">=18" } } },
+    snapshots: { ["dsh-purge-only-red@1.1.72" + qualifier]: { dependencies: { "@deepseek-ai/cordis": "4.0.1" } } } }));
   const pending = await updater.applyUpdate([{ kind: "zip", dir: archive }, { kind: "dsh", dir: installed, profileDir: profile }],
     { ref: "v1.1.73", pin: "v1.1.73", launch: false, state, primary: installed });
-  assert.equal(JSON.parse(fs.readFileSync(path.join(profile, "package.json"))).dependencies["dsh-purge"], "old");
+  assert.equal(JSON.parse(fs.readFileSync(path.join(profile, "package.json"))).dependencies["dsh-purge-only-red"], "old");
   const archiveResult = await runOperation(path.join(home, "dsh-purge/operations", pending.operation_id, "journal.json"), fixtureActions);
   assert.equal(archiveResult.phase, "verified", archiveResult.error);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(profile, "package.json"))).dependencies["dsh-purge"], "https://codeload.github.com/" + repo + "/tar.gz/" + sha);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(profile, "package.json"))).dependencies["dsh-purge-only-red"], "https://codeload.github.com/" + repo + "/tar.gz/" + sha);
   assert.equal(JSON.parse(fs.readFileSync(path.join(home, "dsh-purge/channel.json"))).pin, "v1.1.73");
   const updatedLock = JSON.parse(fs.readFileSync(lockFile));
   const url = "https://codeload.github.com/" + repo + "/tar.gz/" + sha;
-  assert.equal(updatedLock.importers["."].dependencies["dsh-purge"].version, url + qualifier);
-  assert.equal(updatedLock.packages["dsh-purge@" + url].resolution.integrity, "sha512-" + createHash("sha512").update("fixture tarball").digest("base64"));
-  assert.ok(updatedLock.snapshots["dsh-purge@" + url + qualifier]);
+  assert.equal(updatedLock.importers["."].dependencies["dsh-purge-only-red"].version, url + qualifier);
+  assert.equal(updatedLock.packages["dsh-purge-only-red@" + url].resolution.integrity, "sha512-" + createHash("sha512").update("fixture tarball").digest("base64"));
+  assert.ok(updatedLock.snapshots["dsh-purge-only-red@" + url + qualifier]);
   pass("archive/profile updates pin one commit and commit a complete consistent lockfile after verification");
   const profilePackage = JSON.parse(fs.readFileSync(path.join(profile, "package.json")));
-  profilePackage.dependencies["dsh-purge"] = "file:" + path.relative(profile, archive).replace(/\\/g, "/");
+  profilePackage.dependencies["dsh-purge-only-red"] = "file:" + path.relative(profile, archive).replace(/\\/g, "/");
   fs.writeFileSync(path.join(profile, "package.json"), JSON.stringify(profilePackage));
   fs.unlinkSync(lockFile);
-  fs.symlinkSync(installed, path.join(profile, "node_modules/dsh-purge"), "junction");
+  fs.symlinkSync(installed, path.join(profile, "node_modules/dsh-purge-only-red"), "junction");
   const planned = await updater.applyUpdate(undefined, { ref: "stable", launch: false, state });
   const plannedFile = path.join(home, "dsh-purge/operations", planned.operation_id, "journal.json");
   const destinations = load(plannedFile).destinations;
@@ -142,7 +142,7 @@ try {
   assert.ok(destinations.includes(fs.realpathSync.native(installed)));
   const plannedResult = await runOperation(plannedFile, fixtureActions);
   assert.equal(plannedResult.phase, "verified", plannedResult.error);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(profile, "package.json"))).dependencies["dsh-purge"], profilePackage.dependencies["dsh-purge"]);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(profile, "package.json"))).dependencies["dsh-purge-only-red"], profilePackage.dependencies["dsh-purge-only-red"]);
   pass("file-source installations update both the source and the actual resolved profile copy");
   corrupt = true;
   await assert.rejects(updater.applyUpdate([{ kind: "zip", dir: archive }], { ref: "stable", launch: false, state, primary: archive }), /checksum/);

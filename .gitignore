@@ -47,3 +47,6 @@ default-prompt-inject.md
 /dsh-purge-*.tar.gz
 /SHA256SUMS
 /release-body.txt
+
+# only-red release artifacts (not part of the package/repo)
+dist/

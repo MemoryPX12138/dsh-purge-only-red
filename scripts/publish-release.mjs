@@ -14,12 +14,12 @@ if (existing.status === 0) {
 const notes = fs.readFileSync("release-notes.md", "utf8").replace(/\r\n/g, "\n");
 if (!notes.startsWith("# " + pkg.version + "\n")) throw new Error("Release notes/version mismatch");
 fs.writeFileSync("release-body.txt", notes.split(/\n# /)[0].trim() + "\n");
-const zip = "dsh-purge-" + pkg.version + ".zip";
-const tgz = "dsh-purge-" + pkg.version + ".tar.gz";
-execFileSync("git", ["archive", "--format=zip", "--prefix=dsh-purge-" + pkg.version + "/", "--output=" + zip, sha]);
+const zip = pkg.name + "-" + pkg.version + ".zip";
+const tgz = pkg.name + "-" + pkg.version + ".tar.gz";
+execFileSync("git", ["archive", "--format=zip", "--prefix=" + pkg.name + "-" + pkg.version + "/", "--output=" + zip, sha]);
 // 两个归档都做成 release 资产：package.json 的 dsh.install.tarball 指向 tar.gz，
 // 之前它只能指自动生成的 archive/refs/tags/*.tar.gz —— 那份不在资产里，也没有校验和。
-execFileSync("git", ["archive", "--format=tar.gz", "--prefix=dsh-purge-" + pkg.version + "/", "--output=" + tgz, sha]);
+execFileSync("git", ["archive", "--format=tar.gz", "--prefix=" + pkg.name + "-" + pkg.version + "/", "--output=" + tgz, sha]);
 const digest = createHash("sha256").update(fs.readFileSync(zip)).digest("hex");
 const tgzDigest = createHash("sha256").update(fs.readFileSync(tgz)).digest("hex");
 fs.writeFileSync("SHA256SUMS", digest + "  " + zip + "\n" + tgzDigest + "  " + tgz + "\n");

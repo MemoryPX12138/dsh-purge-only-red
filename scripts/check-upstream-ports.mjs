@@ -209,9 +209,9 @@ for (const [label, shape, middle] of [
 
 check("#108 卸载清 pkg.dsh.profile.bundles/plugins", () => {
   const pkg = {
-    dependencies: { "dsh-purge": "1.1.79", other: "1.0.0" },
-    bundles: ["dsh-purge"],
-    dsh: { profile: { bundles: ["dsh-purge@1.1.79", "other-bundle"], plugins: [{ id: "dsh-purge" }] } },
+    dependencies: { "dsh-purge-only-red": "1.1.79", other: "1.0.0" },
+    bundles: ["dsh-purge-only-red"],
+    dsh: { profile: { bundles: ["dsh-purge-only-red@1.1.79", "other-bundle"], plugins: [{ id: "dsh-purge-only-red" }] } },
   };
   assert.equal(stripPluginFromPackage(pkg), true, "没有报告任何改动");
   assert.deepEqual(pkg.bundles, [], "顶层 bundles 没清");
