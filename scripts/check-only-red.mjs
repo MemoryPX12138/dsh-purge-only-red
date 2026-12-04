@@ -70,5 +70,17 @@ check("client module id 用新名", read("client.js").startsWith('window.__Modul
 check("client 展示名用新名", read("client.js").includes('const name = "dsh-purge-only-red"'));
 check("bin 文件已改名", pkg.bin["dsh-purge-only-red"] === "bin/dsh-purge-only-red.js");
 
+// 8) 用户预设自愈：旧包名必须被改成本包名（否则整个预设 broken，模式下拉看不到「红队模式」）
+const { renderToolsPackage } = await import("../lib/redteam/index.js");
+const legacyPreset = [
+  "- id: redteam-tools",
+  "  name: dsh-purge/redteam/tools",
+].join("\n");
+const fixed = renderToolsPackage(legacyPreset);
+check("旧包名预设被自愈", fixed.changed && fixed.text.includes("name: dsh-purge-only-red/redteam/tools"), fixed.text);
+check("新包名预设不动", renderToolsPackage("- id: redteam-tools\n  name: dsh-purge-only-red/redteam/tools").changed === false);
+check("独立红队包旧名仍可修", renderToolsPackage("name: dsh-redteam-mode/tools").text.includes("dsh-purge-only-red/redteam/tools"));
+check("包内预设用新包名", read("presets/redteam/agent.cordis.yml").includes("name: dsh-purge-only-red/redteam/tools"));
+
 console.log(failed ? `\n${failed} 项失败` : "\n全部通过");
 process.exit(failed ? 1 : 0);
